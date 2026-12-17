@@ -1,0 +1,26 @@
+[
+  {
+    "id": "note",
+    "category": "上課板書",
+    "icon": "📝",
+    "title": "課堂白板",
+    "badge": "網頁版 · 免安裝",
+    "desc": "PDF／圖片手寫標註、拍照掃描合成 PDF、直尺與幾何輔助，支援 Google 雲端硬碟跨裝置同步。",
+    "url": "https://chenhan12345.github.io/note/",
+    "btnText": "開啟課堂白板",
+    "repoUrl": "https://github.com/chenhan12345/note"
+  },
+  {
+    "id": "airclass",
+    "category": "無線投影",
+    "icon": "📡",
+    "title": "AirPlay 上課投影整合包 (AirClass)",
+    "badge": "Windows x64 免安裝",
+    "desc": "教室電腦接收 iPad 無線螢幕鏡像，內建防火牆一鍵設定與現代化課堂浮動工具列（全螢幕、倒數、抽籤、質感遮罩）。",
+    "url": "https://chenhan12345.github.io/airclass/",
+    "btnText": "開啟介紹與教學",
+    "downloadUrl": "https://github.com/chenhan12345/airclass/releases/latest/download/AirClass-Classroom-Pack.zip",
+    "downloadText": "直接下載整合包",
+    "repoUrl": "https://github.com/chenhan12345/airclass"
+  }
+]

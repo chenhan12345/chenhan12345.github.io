@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大墩國中 Hank 老師｜課堂教學工具總入口</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased">
+  <header class="border-b border-slate-800/80 bg-slate-950/85 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 font-bold text-lg tracking-tight">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/20 text-sky-400">🏫</span>
+        <span>Hank 老師教學工具總入口</span>
+      </div>
+      <div class="flex items-center gap-3 text-sm">
+        <a href="https://github.com/chenhan12345" target="_blank" rel="noopener"
+           class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium transition">
+          GitHub 主頁
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-12 md:py-16">
+    <section class="text-center mb-10">
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30 mb-4">
+        大墩國中 · 數位教學工具站
+      </span>
+      <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white mb-3">
+        課堂常用工具集中入口
+      </h1>
+      <p class="max-w-2xl mx-auto text-slate-400 text-sm md:text-base leading-relaxed">
+        集中收錄上課板書、無線投影與教學輔助工具。未來新增工具只需更新 <code class="text-sky-300">tools.json</code> 即可自動上架。
+      </p>
+    </section>
+
+    <section class="mb-8 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+      <div id="categoryTabs" class="flex flex-wrap gap-2"></div>
+      <div class="relative sm:w-64">
+        <input id="searchInput" type="search" placeholder="搜尋工具名稱或說明..."
+               class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500" />
+      </div>
+    </section>
+
+    <section id="toolsGrid" class="grid gap-6 md:grid-cols-2"></section>
+    <p id="emptyState" class="hidden text-center text-slate-500 py-12">找不到符合條件的工具</p>
+  </main>
+
+  <footer class="border-t border-slate-800 bg-slate-950/80 py-8 px-4 text-center text-sm text-slate-400">
+    <div class="max-w-4xl mx-auto space-y-2">
+      <p class="text-slate-200 font-semibold">© 2026 大墩國中 Hank 老師｜教學工具整合入口</p>
+      <p class="text-xs text-slate-500">
+        網址：<a href="https://chenhan12345.github.io/" class="text-sky-400 hover:underline">https://chenhan12345.github.io/</a>
+        · 專案原始碼：<a href="https://github.com/chenhan12345/chenhan12345.github.io" target="_blank" rel="noopener" class="text-sky-400 hover:underline">chenhan12345.github.io</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    const FALLBACK_TOOLS = [
+      {
+        id: "note",
+        category: "上課板書",
+        icon: "📝",
+        title: "課堂白板",
+        badge: "網頁版 · 免安裝",
+        desc: "PDF／圖片手寫標註、拍照掃描合成 PDF、直尺與幾何輔助，支援 Google 雲端硬碟跨裝置同步。",
+        url: "https://chenhan12345.github.io/note/",
+        btnText: "開啟課堂白板",
+        repoUrl: "https://github.com/chenhan12345/note"
+      },
+      {
+        id: "airclass",
+        category: "無線投影",
+        icon: "📡",
+        title: "AirPlay 上課投影整合包 (AirClass)",
+        badge: "Windows x64 免安裝",
+        desc: "教室電腦接收 iPad 無線螢幕鏡像，內建防火牆一鍵設定與現代化課堂浮動工具列（全螢幕、倒數、抽籤、質感遮罩）。",
+        url: "https://chenhan12345.github.io/airclass/",
+        btnText: "開啟介紹與教學",
+        downloadUrl: "https://github.com/chenhan12345/airclass/releases/latest/download/AirClass-Classroom-Pack.zip",
+        downloadText: "直接下載整合包",
+        repoUrl: "https://github.com/chenhan12345/airclass"
+      }
+    ];
+
+    let allTools = [];
+    let activeCat = "全部";
+    let keyword = "";
+
+    function renderTabs() {
+      const cats = ["全部", ...new Set(allTools.map(t => t.category).filter(Boolean))];
+      const wrap = document.getElementById("categoryTabs");
+      wrap.innerHTML = cats.map(c => {
+        const on = c === activeCat;
+        const cls = on
+          ? "bg-sky-500 text-slate-950 font-bold"
+          : "bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800";
+        return `<button data-cat="${c}" class="px-3.5 py-1.5 rounded-xl text-sm transition ${cls}">${c}</button>`;
+      }).join("");
+      wrap.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCat = btn.dataset.cat;
+          renderTabs();
+          renderGrid();
+        });
+      });
+    }
+
+    function renderGrid() {
+      const q = keyword.trim().toLowerCase();
+      const filtered = allTools.filter(t => {
+        const matchCat = activeCat === "全部" || t.category === activeCat;
+        const matchQ = !q || `${t.title} ${t.desc} ${t.category} ${t.badge || ""}`.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById("toolsGrid");
+      const empty = document.getElementById("emptyState");
+
+      if (!filtered.length) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = filtered.map(t => {
+        const downloadBtn = t.downloadUrl
+          ? `<a href="${t.downloadUrl}" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">⬇ ${t.downloadText || "直接下載"}</a>`
+          : "";
+        const repoLink = t.repoUrl
+          ? `<a href="${t.repoUrl}" target="_blank" rel="noopener" class="text-xs text-slate-400 hover:text-sky-400 transition">GitHub ↗</a>`
+          : "";
+        return `
+          <article class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 flex flex-col justify-between hover:border-slate-700 transition">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-3">
+                <div class="flex items-center gap-3">
+                  <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-slate-800 text-2xl">${t.icon || "🧰"}</span>
+                  <div>
+                    <h2 class="text-lg font-bold text-white leading-snug">${t.title}</h2>
+                    <div class="flex items-center gap-2 mt-1">
+                      <span class="px-2 py-0.5 rounded-md text-xs bg-sky-500/15 text-sky-300 border border-sky-500/20">${t.category}</span>
+                      ${t.badge ? `<span class="text-xs text-slate-400">${t.badge}</span>` : ""}
+                    </div>
+                  </div>
+                </div>
+                ${repoLink}
+              </div>
+              <p class="text-sm text-slate-300 leading-relaxed mb-6">${t.desc}</p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <a href="${t.url}" target="_blank" rel="noopener"
+                 class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition">
+                ${t.btnText || "開啟工具"}
+              </a>
+              ${downloadBtn}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      keyword = e.target.value;
+      renderGrid();
+    });
+
+    (async () => {
+      try {
+        const res = await fetch("./tools.json?v=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        allTools = await res.json();
+      } catch {
+        allTools = FALLBACK_TOOLS;
+      }
+      renderTabs();
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>
