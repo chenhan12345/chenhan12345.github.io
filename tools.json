@@ -16,7 +16,7 @@
     "icon": "📡",
     "title": "AirPlay 上課投影整合包 (AirClass)",
     "badge": "Windows x64 免安裝",
-    "desc": "教室電腦接收 iPad 無線螢幕鏡像，內建防火牆一鍵設定與現代化課堂浮動工具列（全螢幕、倒數、抽籤、質感遮罩）。",
+    "desc": "教室電腦接收 iPad 無線螢幕鏡像，內建防火牆一鍵設定與 WPF 課堂浮動工具列（全螢幕、框選放大鏡、聚光燈、白板、常用網站、倒數連續鈴、抽籤、自訂圖片與字色遮罩）。",
     "url": "https://chenhan12345.github.io/airclass/",
     "btnText": "開啟介紹與教學",
     "downloadUrl": "https://github.com/chenhan12345/airclass/releases/download/v1.0.0/AirClass-Classroom-Pack.zip",
