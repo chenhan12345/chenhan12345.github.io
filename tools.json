@@ -34,6 +34,8 @@
     "desc": "一碼到底免重掃！支援單選／複選／簡答便利貼、視窗框選截圖自動壓縮傳題、座號追蹤與五大離線報表匯出。",
     "url": "https://chenhan12345.github.io/vote/",
     "btnText": "開啟即時投票系統",
+    "guideUrl": "https://chenhan12345.github.io/vote/guide.html",
+    "guideText": "圖文使用說明",
     "repoUrl": "https://github.com/chenhan12345/vote"
   }
 ]
