@@ -129,6 +129,9 @@
       empty.classList.add("hidden");
 
       grid.innerHTML = filtered.map(t => {
+        const guideBtn = t.guideUrl
+          ? `<a href="${t.guideUrl}" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-bold text-sm transition">📖 ${t.guideText || "使用說明"}</a>`
+          : "";
         const downloadBtn = t.downloadUrl
           ? `<a href="${t.downloadUrl}" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">⬇ ${t.downloadText || "直接下載"}</a>`
           : "";
@@ -161,6 +164,7 @@
                  class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition">
                 ${t.btnText || "開啟工具"}
               </a>
+              ${guideBtn}
               ${downloadBtn}
               ${downloadBtn2}
             </div>
