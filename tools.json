@@ -47,6 +47,8 @@
     "desc": "跨遊戲共用點數錢包、四大分類道具商店、男女學生角色換裝與 5 隻可愛寵物夥伴，內建老師限定後台可清理逾期帳號。",
     "url": "https://chenhan12345.github.io/game-lobby/",
     "btnText": "開啟點數大廳",
+    "guideUrl": "https://chenhan12345.github.io/game-lobby/guide.html",
+    "guideText": "圖文使用說明",
     "repoUrl": "https://github.com/chenhan12345/game-lobby"
   },
   {
@@ -58,8 +60,8 @@
     "desc": "元素認識、隕石射擊練習、課堂投影與填空練習！射擊中可直接發動提示卡、減速卡、雙倍點數卡與回血卡，結算自動賺點數。",
     "url": "https://chenhan12345.github.io/game-lobby/periodic-table.html",
     "btnText": "開始玩週期表",
-    "guideUrl": "https://chenhan12345.github.io/game-lobby/",
-    "guideText": "前往點數大廳",
+    "guideUrl": "https://chenhan12345.github.io/game-lobby/periodic-table-guide.html",
+    "guideText": "圖文使用說明",
     "repoUrl": "https://github.com/chenhan12345/game-lobby"
   }
 ]
