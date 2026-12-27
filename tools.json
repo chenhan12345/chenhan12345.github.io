@@ -37,5 +37,31 @@
     "guideUrl": "https://chenhan12345.github.io/vote/guide.html",
     "guideText": "圖文使用說明",
     "repoUrl": "https://github.com/chenhan12345/vote"
+  },
+  {
+    "id": "game-lobby",
+    "category": "學習遊戲",
+    "icon": "🏫",
+    "title": "課堂點數銀行與道具大廳",
+    "badge": "網頁版 · 免安裝",
+    "desc": "跨遊戲共用點數錢包、四大分類道具商店、男女學生角色換裝與 5 隻可愛寵物夥伴，內建老師限定後台可清理逾期帳號。",
+    "url": "https://chenhan12345.github.io/game-lobby/",
+    "btnText": "開啟點數大廳",
+    "guideUrl": "https://chenhan12345.github.io/game-lobby/demo-game.html",
+    "guideText": "快問快答測試版",
+    "repoUrl": "https://github.com/chenhan12345/game-lobby"
+  },
+  {
+    "id": "periodic-table",
+    "category": "學習遊戲",
+    "icon": "🧪",
+    "title": "元素週期表練功坊",
+    "badge": "已串接點數＆道具",
+    "desc": "元素認識、隕石射擊練習、課堂投影與填空練習！射擊中可直接發動提示卡、減速卡、雙倍點數卡與回血卡，結算自動賺點數。",
+    "url": "https://chenhan12345.github.io/game-lobby/periodic-table.html",
+    "btnText": "開始玩週期表",
+    "guideUrl": "https://chenhan12345.github.io/game-lobby/",
+    "guideText": "前往點數大廳",
+    "repoUrl": "https://github.com/chenhan12345/game-lobby"
   }
 ]
