@@ -63,5 +63,18 @@
     "guideUrl": "https://chenhan12345.github.io/game-lobby/periodic-table-guide.html",
     "guideText": "圖文使用說明",
     "repoUrl": "https://github.com/chenhan12345/game-lobby"
+  },
+  {
+    "id": "chemical-formula",
+    "category": "學習遊戲",
+    "icon": "⚗️",
+    "title": "化學式射擊練功坊",
+    "badge": "已串接點數＆道具",
+    "desc": "國中理化八下第 3 章六大類化學式！內建迷思誘答引擎（未約分／漏括號／寫反）、背誦閃卡、填空測驗與 4 種實戰道具。",
+    "url": "https://chenhan12345.github.io/game-lobby/chemical-formula.html",
+    "btnText": "開始練化學式",
+    "guideUrl": "https://chenhan12345.github.io/game-lobby/chemical-formula-guide.html",
+    "guideText": "圖文使用說明",
+    "repoUrl": "https://github.com/chenhan12345/game-lobby"
   }
 ]
