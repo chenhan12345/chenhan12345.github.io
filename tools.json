@@ -44,7 +44,7 @@
     "icon": "🏫",
     "title": "課堂點數銀行與道具大廳",
     "badge": "網頁版 · 免安裝",
-    "desc": "跨遊戲共用點數錢包、背景音樂與音效、四大分類道具商店、男女學生角色換裝與 5 隻可愛寵物夥伴！收錄 5 款遊戲並支援「國中理化／幼教」分類篩選，內建老師限定後台可清理逾期帳號。",
+    "desc": "跨遊戲共用點數錢包、背景音樂與音效、四大分類道具商店、男女學生角色換裝與 5 隻可愛寵物夥伴！收錄 6 款遊戲並支援「國中理化／幼教／體感休閒」分類篩選，內建老師限定後台可清理逾期帳號。",
     "url": "https://chenhan12345.github.io/game-lobby/",
     "btnText": "開啟點數大廳",
     "guideUrl": "https://chenhan12345.github.io/game-lobby/guide.html",
@@ -113,6 +113,19 @@
     "url": "https://chenhan12345.github.io/game-lobby/bopomofo-shooter.html?v=20261227q",
     "btnText": "開始玩注音射擊",
     "guideUrl": "https://chenhan12345.github.io/game-lobby/bopomofo-guide.html",
+    "guideText": "圖文使用說明",
+    "repoUrl": "https://github.com/chenhan12345/game-lobby"
+  },
+  {
+    "id": "baseball-duel",
+    "category": "體感休閒",
+    "icon": "⚾",
+    "title": "決戰好球帶：投打對決",
+    "badge": "AI 體感 · 投打雙模式",
+    "desc": "富邦藍主場打擊實戰 BSO（看暗號／選球保送／全壘打）＋九宮格神投手甩速！支援 AI 手部體感偵測、無鏡頭觸控／空白鍵操作與 4 種實戰道具。",
+    "url": "https://chenhan12345.github.io/game-lobby/baseball-duel.html?v=20261228a",
+    "btnText": "開始玩投打對決",
+    "guideUrl": "https://chenhan12345.github.io/game-lobby/baseball-guide.html",
     "guideText": "圖文使用說明",
     "repoUrl": "https://github.com/chenhan12345/game-lobby"
   }
