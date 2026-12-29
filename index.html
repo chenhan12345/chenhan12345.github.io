@@ -1,194 +1,204 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hank 老師｜數位教學與資源總入口</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover" />
+<title>Hank 老師數位資源站｜物理化學 × STEAM 互動遊戲總入口</title>
+<style>
+:root{--bg:#1b2838;--bg2:#171a21;--card:#16202d;--line:rgba(102,192,244,.18);--txt:#c7d5e0;--mut:#8f98a0;--acc:#66c0f4;--g1:#75b022;--g2:#588a1b;--gt:#d2efa9}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI","Microsoft JhengHei","Noto Sans TC",sans-serif;background:radial-gradient(circle at 15% 10%,rgba(102,192,244,.14),transparent 42%),linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--txt);min-height:100vh;display:flex;flex-direction:column;line-height:1.5}
+a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.hd{position:sticky;top:0;z-index:40;background:rgba(23,26,33,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd-in{max-width:1160px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.05rem;color:#fff}
+.bic{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#2a475e,#16202d);border:1px solid rgba(102,192,244,.38);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hd-r{display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;min-width:200px}
+.sbox{position:relative;flex:1;max-width:280px;min-width:140px}
+.sbox input{width:100%;background:#0f1620;border:1px solid rgba(102,192,244,.25);border-radius:8px;padding:7px 28px;color:#fff;font-size:.86rem;outline:none}
+.sbox input:focus{border-color:var(--acc)}
+.sbox input::placeholder{color:var(--mut)}
+.sic{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none;font-size:.8rem}
+.sclr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:.7rem;display:none;align-items:center;justify-content:center}
+.sclr.show{display:flex}
+.gh{padding:7px 10px;border-radius:8px;background:#2a475e;color:#fff;font-size:.8rem;font-weight:700;white-space:nowrap}
+.wrap{max-width:1160px;width:100%;margin:0 auto;padding:16px 14px 36px;flex:1}
+.intro{text-align:center;margin:2px auto 18px;max-width:700px}
+.ipill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.75rem;font-weight:700;background:rgba(102,192,244,.14);color:var(--acc);border:1px solid rgba(102,192,244,.3);margin-bottom:7px}
+.intro h1{font-size:clamp(1.4rem,3.5vw,2.1rem);font-weight:900;color:#fff;margin-bottom:5px}
+.intro p{font-size:.9rem;color:var(--mut)}
+.hero{position:relative;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.45);margin-bottom:20px}
+.hs{display:grid;grid-template-columns:1.4fr 1fr;min-height:270px}
+.hvis{position:relative;display:flex;align-items:center;justify-content:center;padding:22px;overflow:hidden}
+.gbg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:24px 24px;pointer-events:none}
+.hvis svg{position:relative;z-index:2;width:min(160px,44%);height:auto;filter:drop-shadow(0 10px 20px rgba(0,0,0,.45));transition:transform .3s}
+.hero:hover .hvis svg{transform:scale(1.05)}
+.hbdg{position:absolute;top:12px;left:12px;z-index:3;padding:3px 9px;border-radius:6px;font-size:.73rem;font-weight:800;background:rgba(23,26,33,.84);color:var(--acc);border:1px solid rgba(102,192,244,.35)}
+.hinfo{padding:20px 22px;display:flex;flex-direction:column;justify-content:center;gap:9px;background:linear-gradient(135deg,#182433,#121a24)}
+.hcat{font-size:.74rem;font-weight:800;letter-spacing:.4px}
+.hinfo h2{font-size:clamp(1.18rem,2.3vw,1.5rem);font-weight:900;color:#fff;line-height:1.3}
+.hinfo p{font-size:.87rem;color:var(--txt);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:5px;background:rgba(102,192,244,.12);color:var(--acc);border:1px solid rgba(102,192,244,.22)}
+.hact{display:flex;flex-wrap:wrap;gap:8px;margin-top:3px}
+.btns{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 16px;border-radius:6px;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gt);font-weight:800;font-size:.88rem;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.btns:hover{filter:brightness(1.1)}
+.btnb{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 13px;border-radius:6px;background:rgba(255,255,255,.08);color:#fff;font-size:.84rem;font-weight:700;border:1px solid rgba(255,255,255,.12)}
+.btnb:hover{background:rgba(255,255,255,.16)}
+.hnav{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:46px;border-radius:8px;background:rgba(15,22,32,.72);color:#fff;font-size:1.25rem;display:flex;align-items:center;justify-content:center;z-index:5}
+.hnav:hover{background:rgba(102,192,244,.32)}
+.hp{left:8px}.hn{right:8px}
+.hdots{display:flex;justify-content:center;gap:7px;padding:8px;background:rgba(15,22,32,.55);border-top:1px solid rgba(255,255,255,.06)}
+.dot{width:18px;height:6px;border-radius:999px;background:rgba(255,255,255,.22);transition:all .2s}
+.dot.on{background:var(--acc);width:30px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:7px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--txt);font-size:.83rem;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.tab:hover{border-color:var(--acc);color:#fff}
+.tab.on{background:var(--acc);color:#0f1620;border-color:var(--acc)}
+.tab .cnt{font-size:.7rem;padding:1px 6px;border-radius:999px;background:rgba(0,0,0,.22)}
+.tab.on .cnt{background:rgba(15,22,32,.2);color:#0f1620}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.card{background:var(--card);border:1px solid rgba(102,192,244,.14);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .16s,border-color .16s,background .16s}
+.card:hover{transform:translateY(-3px);border-color:var(--acc);background:#1c2b3d}
+.cov{position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cov svg{position:relative;z-index:2;width:66px;height:66px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45));transition:transform .2s}
+.card:hover .cov svg{transform:scale(1.07)}
+.cbdg{position:absolute;top:8px;right:8px;z-index:3;padding:2px 8px;border-radius:5px;font-size:.69rem;font-weight:800;background:rgba(23,26,33,.84);color:#fff;border:1px solid rgba(255,255,255,.15)}
+.ccat{position:absolute;bottom:7px;left:8px;z-index:3;font-size:.69rem;font-weight:800;padding:2px 7px;border-radius:4px;background:rgba(15,22,32,.8)}
+.cbody{padding:12px 14px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
+.ctit{font-size:1rem;font-weight:800;color:#fff;line-height:1.35}
+.cdesc{font-size:.82rem;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:1}
+.cfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07);margin-top:auto}
+.cdet{font-size:.77rem;color:var(--acc);font-weight:700}
+.cgo{padding:6px 11px;border-radius:6px;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--gt);font-size:.78rem;font-weight:800;white-space:nowrap}
+.empty{text-align:center;padding:38px 14px;background:var(--card);border:1px dashed var(--line);border-radius:12px}
+.empty p{margin-bottom:10px;color:var(--mut)}
+.mb{position:fixed;inset:0;z-index:80;background:rgba(10,14,20,.78);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:12px}
+.mb.show{display:flex}
+.md{background:var(--card);border:1px solid rgba(102,192,244,.32);border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.65);position:relative}
+.mdcov{position:relative;aspect-ratio:16/9;max-height:190px;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mdcov svg{position:relative;z-index:2;width:86px;height:86px}
+.mdx{position:absolute;top:10px;right:10px;z-index:5;width:30px;height:30px;border-radius:50%;background:rgba(15,22,32,.82);color:#fff;font-size:.9rem;font-weight:800;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.2)}
+.mdb{padding:16px}
+.mdb h2{font-size:1.22rem;font-weight:900;color:#fff;margin:4px 0 7px}
+.mdfull{font-size:.88rem;color:var(--txt);margin-bottom:10px}
+.mbox{background:#0f1620;border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:9px 11px;margin-bottom:9px;font-size:.83rem}
+.mbox strong{display:block;color:var(--acc);margin-bottom:3px;font-size:.79rem}
+.mact{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+footer{border-top:1px solid var(--line);background:rgba(23,26,33,.9);padding:16px;text-align:center;font-size:.76rem;color:var(--mut)}
+footer a{color:var(--acc)}
+@media(max-width:920px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hs{grid-template-columns:1fr}.hvis{min-height:150px;padding:16px}.hinfo{padding:15px}}
+@media(max-width:600px){.hd-in{padding:8px 12px}.hd-r{width:100%}.sbox{max-width:none}.grid{grid-template-columns:1fr;gap:12px}.hnav{width:28px;height:38px;font-size:1rem}.btns,.btnb{width:100%}}
+</style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-950 text-slate-100 antialiased">
-  <header class="border-b border-slate-800/80 bg-slate-950/85 backdrop-blur sticky top-0 z-20">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2.5 font-bold text-lg tracking-tight">
-        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/20 text-sky-400">✨</span>
-        <span>Hank 老師數位資源站</span>
-      </div>
-      <div class="flex items-center gap-3 text-sm">
-        <a href="https://github.com/chenhan12345" target="_blank" rel="noopener"
-           class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium transition">
-          GitHub 主頁
-        </a>
-      </div>
+<body>
+<header class="hd">
+  <div class="hd-in">
+    <a href="./" class="brand"><span class="bic"><svg viewBox="0 0 32 32" width="20" height="20" fill="none" stroke="#66c0f4" stroke-width="2"><circle cx="16" cy="16" r="3" fill="#66c0f4"/><ellipse cx="16" cy="16" rx="12" ry="5" transform="rotate(30 16 16)"/><ellipse cx="16" cy="16" rx="12" ry="5" transform="rotate(-30 16 16)"/><ellipse cx="16" cy="16" rx="12" ry="5" transform="rotate(90 16 16)"/></svg></span><span>Hank 老師數位資源站</span></a>
+    <div class="hd-r">
+      <div class="sbox"><span class="sic">🔍</span><input id="qIn" type="search" placeholder="搜尋遊戲、學科或工具..." autocomplete="off" /><button id="qClr" class="sclr" type="button">✕</button></div>
+      <a href="https://github.com/chenhan12345" target="_blank" rel="noopener" class="gh">GitHub ↗</a>
     </div>
-  </header>
-
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-12 md:py-16">
-    <section class="text-center mb-10">
-      <span class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-sky-500/15 text-sky-300 border border-sky-500/30 mb-4">
-        Hank 老師 · 個人數位教學與資源空間
-      </span>
-      <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight text-white mb-3">
-        數位資源與應用總入口
-      </h1>
-      <p class="max-w-2xl mx-auto text-slate-400 text-sm md:text-base leading-relaxed">
-        集中收錄教學工具、互動教材、數位網站、學習資源與各類應用，持續擴充更新中。
-      </p>
-    </section>
-
-    <section class="mb-8 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-      <div id="categoryTabs" class="flex flex-wrap gap-2"></div>
-      <div class="relative sm:w-64">
-        <input id="searchInput" type="search" placeholder="搜尋名稱、分類或說明..."
-               class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500" />
-      </div>
-    </section>
-
-    <section id="toolsGrid" class="grid gap-6 md:grid-cols-2"></section>
-    <p id="emptyState" class="hidden text-center text-slate-500 py-12">找不到符合條件的項目</p>
-  </main>
-
-  <footer class="border-t border-slate-800 bg-slate-950/80 py-8 px-4 text-center text-sm text-slate-400">
-    <div class="max-w-4xl mx-auto space-y-2">
-      <p class="text-slate-200 font-semibold">© 2026 Hank 老師｜數位資源與教學空間</p>
-      <p class="text-xs text-slate-500">
-        網址：<a href="https://chenhan12345.github.io/" class="text-sky-400 hover:underline">https://chenhan12345.github.io/</a>
-        · 專案原始碼：<a href="https://github.com/chenhan12345/chenhan12345.github.io" target="_blank" rel="noopener" class="text-sky-400 hover:underline">chenhan12345.github.io</a>
-      </p>
-    </div>
-  </footer>
-
-  <script>
-    const FALLBACK_TOOLS = [
-      {
-        id: "note",
-        category: "上課板書",
-        icon: "📝",
-        title: "課堂白板",
-        badge: "網頁版 · 免安裝",
-        desc: "PDF／圖片手寫標註、拍照掃描合成 PDF、直尺與幾何輔助，支援 Google 雲端硬碟跨裝置同步。",
-        url: "https://chenhan12345.github.io/note/",
-        btnText: "開啟課堂白板",
-        repoUrl: "https://github.com/chenhan12345/note"
-      },
-      {
-        id: "airclass",
-        category: "無線投影",
-        icon: "📡",
-        title: "AirPlay 上課投影整合包 (AirClass)",
-        badge: "Windows x64 免安裝",
-        desc: "教室電腦接收 iPad 無線螢幕鏡像，內建防火牆一鍵設定與現代化課堂浮動工具列（全螢幕、倒數、抽籤、質感遮罩）。",
-        url: "https://chenhan12345.github.io/airclass/",
-        btnText: "開啟介紹與教學",
-        downloadUrl: "https://github.com/chenhan12345/airclass/releases/download/v1.0.0/AirClass-Classroom-Pack.zip",
-        downloadText: "下載 V1 穩定版（已實測）",
-        downloadUrl2: "https://github.com/chenhan12345/airclass/releases/download/v2.1.5/AirClass-Classroom-Pack.zip",
-        downloadText2: "下載 V2 原生版（已實測正常）",
-        repoUrl: "https://github.com/chenhan12345/airclass"
-      }
-    ];
-
-    let allTools = [];
-    let activeCat = "全部";
-    let keyword = "";
-
-    function renderTabs() {
-      const cats = ["全部", ...new Set(allTools.map(t => t.category).filter(Boolean))];
-      const wrap = document.getElementById("categoryTabs");
-      wrap.innerHTML = cats.map(c => {
-        const on = c === activeCat;
-        const cls = on
-          ? "bg-sky-500 text-slate-950 font-bold"
-          : "bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800";
-        return `<button data-cat="${c}" class="px-3.5 py-1.5 rounded-xl text-sm transition ${cls}">${c}</button>`;
-      }).join("");
-      wrap.querySelectorAll("button").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeCat = btn.dataset.cat;
-          renderTabs();
-          renderGrid();
-        });
-      });
-    }
-
-    function renderGrid() {
-      const q = keyword.trim().toLowerCase();
-      const filtered = allTools.filter(t => {
-        const matchCat = activeCat === "全部" || t.category === activeCat;
-        const matchQ = !q || `${t.title} ${t.desc} ${t.category} ${t.badge || ""}`.toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-
-      const grid = document.getElementById("toolsGrid");
-      const empty = document.getElementById("emptyState");
-
-      if (!filtered.length) {
-        grid.innerHTML = "";
-        empty.classList.remove("hidden");
-        return;
-      }
-      empty.classList.add("hidden");
-
-      grid.innerHTML = filtered.map(t => {
-        const guideBtn = t.guideUrl
-          ? `<a href="${t.guideUrl}" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-bold text-sm transition">📖 ${t.guideText || "使用說明"}</a>`
-          : "";
-        const downloadBtn = t.downloadUrl
-          ? `<a href="${t.downloadUrl}" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">⬇ ${t.downloadText || "直接下載"}</a>`
-          : "";
-        const downloadBtn2 = t.downloadUrl2
-          ? `<a href="${t.downloadUrl2}" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition">🧪 ${t.downloadText2 || "測試版下載"}</a>`
-          : "";
-        const repoLink = t.repoUrl
-          ? `<a href="${t.repoUrl}" target="_blank" rel="noopener" class="text-xs text-slate-400 hover:text-sky-400 transition">GitHub ↗</a>`
-          : "";
-        return `
-          <article class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 flex flex-col justify-between hover:border-slate-700 transition">
-            <div>
-              <div class="flex items-start justify-between gap-3 mb-3">
-                <div class="flex items-center gap-3">
-                  <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-slate-800 text-2xl">${t.icon || "🧰"}</span>
-                  <div>
-                    <h2 class="text-lg font-bold text-white leading-snug">${t.title}</h2>
-                    <div class="flex items-center gap-2 mt-1">
-                      <span class="px-2 py-0.5 rounded-md text-xs bg-sky-500/15 text-sky-300 border border-sky-500/20">${t.category}</span>
-                      ${t.badge ? `<span class="text-xs text-slate-400">${t.badge}</span>` : ""}
-                    </div>
-                  </div>
-                </div>
-                ${repoLink}
-              </div>
-              <p class="text-sm text-slate-300 leading-relaxed mb-6">${t.desc}</p>
-            </div>
-            <div class="flex flex-wrap gap-2.5">
-              <a href="${t.url}" target="_blank" rel="noopener"
-                 class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition">
-                ${t.btnText || "開啟工具"}
-              </a>
-              ${guideBtn}
-              ${downloadBtn}
-              ${downloadBtn2}
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    document.getElementById("searchInput").addEventListener("input", e => {
-      keyword = e.target.value;
-      renderGrid();
-    });
-
-    (async () => {
-      try {
-        const res = await fetch("./tools.json?v=" + Date.now());
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        allTools = await res.json();
-      } catch {
-        allTools = FALLBACK_TOOLS;
-      }
-      renderTabs();
-      renderGrid();
-    })();
-  </script>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <span class="ipill">Hank 老師 · 個人數位教學與資源空間</span>
+    <h1>數位資源與應用總入口</h1>
+    <p>集中收錄教學工具、互動教材、數位網站、學習資源與各類應用，持續擴充更新中。</p>
+  </section>
+  <section id="heroBox" class="hero"></section>
+  <nav id="catTabs" class="tabs"></nav>
+  <section id="cardGrid" class="grid"></section>
+  <div id="emptyBox" class="empty" style="display:none"><p>找不到符合條件的資源項目</p><button id="btnReset" class="btnb" type="button">重設篩選條件</button></div>
+</main>
+<footer>
+  <div>© 2026 Hank 老師｜數位資源與教學空間 · 物理化學 × STEAM 教學互動平台（GitHub Pages 輕量架構）</div>
+  <div style="margin-top:4px"><a href="https://chenhan12345.github.io/">https://chenhan12345.github.io/</a> · <a href="https://github.com/chenhan12345/chenhan12345.github.io" target="_blank" rel="noopener">專案原始碼</a></div>
+</footer>
+<div id="modalBg" class="mb"><div class="md" id="modalCard"></div></div>
+<script>
+const B="https://chenhan12345.github.io/",L=B+"game-lobby/",u=s=>s.startsWith("http")?s:L+s;
+const CATS=[
+  {id:"all",label:"全部作品",color:"#66c0f4"},
+  {id:"lobby",label:"🎮 點數大廳",color:"#66c0f4"},
+  {id:"chemistry",label:"🧪 化學遊戲",color:"#34d399"},
+  {id:"physics",label:"⚡ 物理與體感",color:"#38bdf8"},
+  {id:"steam",label:"🤖 STEAM 創客",color:"#fbbf24"},
+  {id:"tools",label:"🛠️ 課堂工具",color:"#a78bfa"}
+];
+const ico=s=>`<svg viewBox="0 0 80 80" fill="none">${s}</svg>`;
+const ICONS={
+  bank:ico(`<path d="M12 30L40 12l28 18z" fill="rgba(102,192,244,.3)" stroke="#fff" stroke-width="2.8"/><path d="M20 34v22M33 34v22M47 34v22M60 34v22M12 60h56" stroke="#fff" stroke-width="3"/><circle cx="56" cy="54" r="11" fill="#fbbf24" stroke="#78350f" stroke-width="2"/><text x="56" y="58" text-anchor="middle" font-size="11" font-weight="900" fill="#78350f">$</text>`),
+  atom:ico(`<g stroke="#34d399" stroke-width="2.6"><circle cx="40" cy="40" r="6" fill="#66c0f4" stroke="none"/><ellipse cx="40" cy="40" rx="28" ry="11" transform="rotate(25 40 40)"/><ellipse cx="40" cy="40" rx="28" ry="11" transform="rotate(-25 40 40)"/><ellipse cx="40" cy="40" rx="28" ry="11" transform="rotate(90 40 40)"/></g>`),
+  flask:ico(`<path d="M31 14h18M34 14v16L18 58a6 6 0 005 9h34a6 6 0 005-9L46 30V14" stroke="#fff" stroke-width="2.8"/><path d="M23 50h34l4 8a4 4 0 01-4 6H23a4 4 0 01-4-6z" fill="rgba(52,211,153,.45)"/>`),
+  molecule:ico(`<g stroke="#c4b5fd" stroke-width="3"><line x1="22" y1="52" x2="40" y2="28"/><line x1="58" y1="52" x2="40" y2="28"/></g><circle cx="40" cy="26" r="10" fill="#a78bfa"/><circle cx="20" cy="54" r="8" fill="#66c0f4"/><circle cx="60" cy="54" r="8" fill="#34d399"/>`),
+  flame:ico(`<path d="M42 12c4 14-12 20-12 34a16 16 0 0032 0c0-11-7-17-10-23-1 6-5 9-8 9 0-7 2-13-2-20z" fill="#fb923c" stroke="#fed7aa" stroke-width="2.4"/><path d="M40 36c2 6-5 9-5 15a7 7 0 0014 0c0-5-3-8-5-10 0 3-2 4-3 4 0-3 1-6-1-9z" fill="#fef08a"/>`),
+  baseball:ico(`<circle cx="40" cy="40" r="24" fill="#f8fafc" stroke="#66c0f4" stroke-width="3"/><path d="M24 23c6 10 6 24 0 34M56 23c-6 10-6 24 0 34" stroke="#ef4444" stroke-width="2.6" stroke-dasharray="4 3"/>`),
+  bopomofo:ico(`<rect x="16" y="16" width="48" height="48" rx="14" fill="rgba(251,191,36,.25)" stroke="#fbbf24" stroke-width="2.8"/><text x="40" y="50" text-anchor="middle" font-size="28" font-weight="900" fill="#fde68a">ㄅ</text>`),
+  board:ico(`<g stroke="#c4b5fd" stroke-width="2.8"><rect x="12" y="16" width="56" height="38" rx="6" fill="rgba(167,139,250,.18)"/><path d="M26 62l8-8h12l8 8M24 38l10-10 8 7 14-12"/></g>`),
+  cast:ico(`<g stroke="#66c0f4" stroke-width="3"><rect x="14" y="18" width="52" height="36" rx="5" fill="rgba(102,192,244,.14)"/><path d="M20 50a14 14 0 0114 14M20 57a7 7 0 017 7"/></g><circle cx="20" cy="64" r="2.5" fill="#66c0f4"/>`),
+  poll:ico(`<rect x="16" y="42" width="12" height="22" rx="3" fill="#66c0f4"/><rect x="34" y="24" width="12" height="40" rx="3" fill="#34d399"/><rect x="52" y="32" width="12" height="32" rx="3" fill="#fbbf24"/>`)
+};
+const GAMES_DATA=[
+  ["game-lobby","課堂點數銀行與道具大廳","lobby","核心大廳",["#2a475e","#1b2838"],"bank","跨遊戲點數存檔、換裝養寵物與四大商店，道具可帶進遊戲！","支援學號與 Google 登入，整合商店、角色衣櫃、5 隻寵物及老師後台。",["跨遊戲存檔","學號／Google 登入","商店與核銷"],"選學校並輸入學號與密碼（st 密碼或預設密碼）即可登入。","","guide.html",1],
+  ["periodic-table","元素週期表練功坊","chemistry","AI 體感 · HOT",["#0f4c3a","#152836"],"atom","元素認識、隕石射擊與 AI 0.4 秒懸停開火，附投影考與道具！","含三段體感靈敏度、背誦表與填空卷；體感 100% 給點，手動 1/6。",["元素符號名稱","金屬與非金屬","背誦與隨堂考"],"食指懸停正確隕石 0.4 秒開火；亦可滑鼠、觸控或數字鍵操作。","periodic-table.html?v=20261229c","periodic-table-guide.html",1],
+  ["baseball-duel","決戰好球帶：投打對決","physics","純 AI 體感",["#123a63","#161f30"],"baseball","實況野球風投打雙模式！過肩蓄力揮臂飆球速、看暗號轟全壘打。","純 AI 體感棒球！打擊含 BSO 三出局與全壘打；投球鎖定＋過肩下揮。",["拋體風向偏移","反應與瞄準","BSO 實戰規則"],"僅限開鏡頭：打擊就位後橫揮；投球鎖格→舉高蓄力→下揮投出。","baseball-duel.html?v=20261229c","baseball-guide.html",1],
+  ["chemical-formula","化學式射擊練功坊","chemistry","AI 體感 · 誘答",["#1b4353","#142230"],"flask","八下第 3 章六大類化學式！迷思誘答＋ AI 體感懸停射擊。","涵蓋酸鹼鹽與氧化物，題庫內建迷思選項，支援懸停開火與 4 種道具。",["化學式寫法","價數交叉約分","酸鹼鹽與分子"],"看清中文名稱後，用體感準心懸停或點擊擊落正確化學式隕石。","chemical-formula.html?v=20261229c","chemical-formula-guide.html",0],
+  ["mole-station","莫耳黃金轉運站","chemistry","點數＆道具",["#2d2a5a","#161c2e"],"molecule","莫耳數、質量、分子與原子數四站換算！星圖＋進除出乘組裝台。","用「進莫耳 ÷、出莫耳 ×」與星圖練習四站轉換，含閃卡與隨堂考。",["原子量分子量","莫耳 ↔ 質量","亞佛加厥數"],"依序選擇轉運方向、乘除符號與換算常數完成任務。","mole-station.html?v=20261229c","mole-station-guide.html",0],
+  ["redox-challenge","氧化還原大挑戰","chemistry","點數＆道具",["#5a2822","#1b1e2b"],"flame","燃燒氧化、搶氧煉鐵與生活氧化還原 30 題！含搶氧 VS 卡。","含八下第 2 章觀念、搶氧 VS 卡、+/- 推理表與翻牌速查表。",["金屬活性搶氧","高爐煉鐵反應","生活氧化還原"],"觀察題幹與輔助卡選出答案，連擊加分並可用 4 種道具。","redox-challenge.html?v=20261229c","redox-guide.html",0],
+  ["bopomofo-shooter","注音符號體感射擊練功坊","steam","AI 體感 · 語音",["#5c3d1e","#1f202c"],"bopomofo","37 注音台灣女聲點讀！支援 5 段落下、漂浮不扣血與懸停射擊。","幼教啟蒙練習，含預錄標準女聲 37 注音與 10 組易混字形對照。",["37 注音聽讀","易混字形辨識","手眼協調體感"],"聽語音並對照提示，以準心懸停 0.4 秒或點擊正確泡泡得分。","bopomofo-shooter.html?v=20261229c","bopomofo-guide.html",0],
+  ["note","課堂白板","tools","網頁版 · 免安裝",["#332d59","#191d2b"],"board","PDF／圖片手寫標註、拍照掃描合成 PDF、直尺與幾何輔助。","平板與觸控大屏數位白板，支援多頁板書、PDF 畫重點與幾何作圖。",["數位板書尺規","PDF 講義標註","掃描合成 PDF"],"開啟即用畫筆、螢光筆、尺規與匯入 PDF 講解。",B+"note/","",0],
+  ["airclass","AirPlay 上課投影整合包 (AirClass)","tools","Windows x64",["#213a5c","#161c28"],"cast","電腦接收 iPad 鏡像，附聚光燈、放大鏡、倒數鈴與抽籤工具列。","免安裝投影整合包，含防火牆設定與 WPF 工具列（聚光燈、白板、倒數）。",["iPad 無線鏡像","聚光燈放大鏡","計時抽籤工具"],"開啟教學頁或下載 V2 免安裝 ZIP 於 Windows 電腦執行。",B+"airclass/",B+"airclass/guide.html",0,"https://github.com/chenhan12345/airclass/releases/download/v2.1.5/AirClass-Classroom-Pack.zip"],
+  ["vote","課堂 QR Code 即時投票與簡答","tools","網頁版 · 免安裝",["#2a3959","#171d29"],"poll","一碼到底免重掃！支援單複選、簡答便利貼、截圖傳題與報表。","免註冊互動系統，一次掃碼派送選擇題、截圖題與簡答牆，支援報表。",["單複選統計","簡答便利貼牆","座號追蹤報表"],"開房投影 QR Code 給學生掃碼加入即可派題。",B+"vote/",B+"vote/guide.html",0]
+].map(r=>({id:r[0],title:r[1],category:r[2],badge:r[3],bg:r[4],iconType:r[5],shortDesc:r[6],fullDesc:r[7],topics:r[8],howToPlay:r[9],url:r[10],guideUrl:r[11]||"",featured:!!r[12],downloadUrl:r[13]||"",downloadText:r[13]?"下載 V2 原生版":""}));
+const $=id=>document.getElementById(id),cm=Object.fromEntries(CATS.map(c=>[c.id,c])),feat=GAMES_DATA.filter(g=>g.featured);
+let cur=0,cat="all",q="",tmr=null,tx=0;
+const esc=s=>String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const grad=g=>`linear-gradient(135deg,${g.bg[0]},${g.bg[1]})`;
+function renderHero(){
+  const g=feat[cur]||GAMES_DATA[0],c=cm[g.category]||{label:g.category,color:"#66c0f4"};
+  $("heroBox").innerHTML=`<div class="hs"><div class="hvis" style="background:${grad(g)}"><div class="gbg"></div><span class="hbdg">${esc(g.badge)}</span>${ICONS[g.iconType]||ICONS.atom}</div><div class="hinfo"><div class="hcat" style="color:${c.color}">${esc(c.label)} · 主打精選</div><h2>${esc(g.title)}</h2><p>${esc(g.shortDesc)}</p><div class="tags">${g.topics.slice(0,3).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div><div class="hact"><a href="${esc(u(g.url))}" target="_blank" rel="noopener" class="btns">▶ 立即進入</a><button type="button" class="btnb" data-open="${esc(g.id)}">查看詳情</button></div></div></div><button class="hnav hp" type="button">‹</button><button class="hnav hn" type="button">›</button><div class="hdots">${feat.map((_,i)=>`<button class="dot ${i===cur?"on":""}" data-dot="${i}" type="button"></button>`).join("")}</div>`;
+  $("heroBox").querySelector(".hp").onclick=()=>step(-1);
+  $("heroBox").querySelector(".hn").onclick=()=>step(1);
+  $("heroBox").querySelectorAll("[data-dot]").forEach(b=>b.onclick=()=>{cur=+b.dataset.dot;renderHero()});
+  $("heroBox").querySelector("[data-open]").onclick=()=>openMd(g.id);
+}
+const step=d=>{cur=(cur+d+feat.length)%feat.length;renderHero()};
+const auto=()=>{clearInterval(tmr);tmr=setInterval(()=>step(1),5200)};
+function renderTabs(){
+  $("catTabs").innerHTML=CATS.map(c=>`<button type="button" class="tab ${cat===c.id?"on":""}" data-cat="${c.id}"><span>${c.label}</span><span class="cnt">${c.id==="all"?GAMES_DATA.length:GAMES_DATA.filter(g=>g.category===c.id).length}</span></button>`).join("");
+  $("catTabs").querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;renderTabs();renderGrid()});
+}
+function renderGrid(){
+  const s=q.trim().toLowerCase(),list=GAMES_DATA.filter(g=>(cat==="all"||g.category===cat)&&(!s||`${g.title} ${g.shortDesc} ${g.fullDesc} ${g.badge} ${g.topics.join(" ")} ${(cm[g.category]||{}).label||""}`.toLowerCase().includes(s)));
+  const grid=$("cardGrid"),emp=$("emptyBox");
+  if(!list.length){grid.innerHTML="";emp.style.display="block";return}
+  emp.style.display="none";
+  grid.innerHTML=list.map(g=>{
+    const c=cm[g.category]||{label:g.category,color:"#66c0f4"};
+    return `<article class="card" data-id="${esc(g.id)}"><div class="cov" style="background:${grad(g)}"><div class="gbg"></div><span class="cbdg">${esc(g.badge)}</span><span class="ccat" style="color:${c.color}">${esc(c.label)}</span>${ICONS[g.iconType]||ICONS.atom}</div><div class="cbody"><h3 class="ctit">${esc(g.title)}</h3><p class="cdesc">${esc(g.shortDesc)}</p><div class="tags">${g.topics.slice(0,3).map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div><div class="cfoot"><span class="cdet">查看詳情</span><a href="${esc(u(g.url))}" target="_blank" rel="noopener" class="cgo" onclick="event.stopPropagation()">立即開啟 ↗</a></div></div></article>`;
+  }).join("");
+  grid.querySelectorAll("[data-id]").forEach(el=>el.onclick=()=>openMd(el.dataset.id));
+}
+function openMd(id){
+  const g=GAMES_DATA.find(x=>x.id===id);if(!g)return;
+  const c=cm[g.category]||{label:g.category,color:"#66c0f4"};
+  $("modalCard").innerHTML=`<div class="mdcov" style="background:${grad(g)}"><div class="gbg"></div><span class="hbdg">${esc(g.badge)}</span><button class="mdx" type="button" id="mdClr">✕</button>${ICONS[g.iconType]||ICONS.atom}</div><div class="mdb"><div class="hcat" style="color:${c.color}">${esc(c.label)}</div><h2>${esc(g.title)}</h2><p class="mdfull">${esc(g.fullDesc)}</p><div class="mbox"><strong>🎯 學習重點</strong>${g.topics.map(t=>`• ${esc(t)}`).join("<br>")}</div><div class="mbox"><strong>🕹️ 操作說明</strong>${esc(g.howToPlay)}</div><div class="mact"><a href="${esc(u(g.url))}" target="_blank" rel="noopener" class="btns">🚀 立即啟動</a>${g.guideUrl?`<a href="${esc(u(g.guideUrl))}" target="_blank" rel="noopener" class="btnb">📖 玩法說明</a>`:""}${g.downloadUrl?`<a href="${esc(g.downloadUrl)}" class="btnb">⬇ ${esc(g.downloadText||"直接下載")}</a>`:""}</div></div>`;
+  $("modalBg").classList.add("show");$("mdClr").onclick=closeMd;
+}
+const closeMd=()=>$("modalBg").classList.remove("show");
+$("modalBg").onclick=e=>{if(e.target===$("modalBg"))closeMd()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMd()});
+$("qIn").oninput=e=>{q=e.target.value;$("qClr").classList.toggle("show",!!q);renderGrid()};
+$("qClr").onclick=()=>{q="";$("qIn").value="";$("qClr").classList.remove("show");renderGrid()};
+$("btnReset").onclick=()=>{cat="all";q="";$("qIn").value="";$("qClr").classList.remove("show");renderTabs();renderGrid()};
+const hb=$("heroBox");
+hb.onmouseenter=()=>clearInterval(tmr);hb.onmouseleave=auto;
+hb.ontouchstart=e=>{tx=e.touches[0].clientX;clearInterval(tmr)};
+hb.ontouchend=e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>42)step(dx<0?1:-1);auto()};
+renderHero();renderTabs();renderGrid();auto();
+</script>
 </body>
 </html>
