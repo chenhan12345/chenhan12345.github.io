@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>理化點歌機｜SCIENCE JUKEBOX</title>
+  <style>
+    /* =========================================================
+       主題色彩系統：預設「馬卡龍實驗室」＆ 切換「清爽海藍×銀杏金」
+       零外部字型、零外部圖片、純 CSS 打造文青編輯室質感
+       ========================================================= */
+    :root {
+      /* Theme A：馬卡龍實驗室（預設） */
+      --bg-page: #FFFBF9;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F9F3F0;
+      --bg-hover: #F2FAF6;
+      --border: #EFE6E1;
+      --border-strong: #DFD2CA;
+
+      --primary: #4FB98E;
+      --primary-dark: #3B9B74;
+      --primary-soft: #E9F7F1;
+      --secondary: #F59EC0;
+      --secondary-soft: #FDF0F5;
+      --highlight: #FFD97A;
+      --highlight-bg: #FFF3C4;
+
+      --text-main: #243442;
+      --text-sub: #5B6C7A;
+      --text-muted: #8C9BA8;
+
+      --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 2px 10px rgba(36, 52, 66, 0.04);
+    }
+
+    body[data-theme="ocean"] {
+      /* Theme B：清爽海藍 × 銀杏金 */
+      --bg-page: #F7FAFD;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EEF4FA;
+      --bg-hover: #EAF2FB;
+      --border: #DCE6F2;
+      --border-strong: #C2D4E8;
+
+      --primary: #0052A5;
+      --primary-dark: #003D7D;
+      --primary-soft: #E6F0FA;
+      --secondary: #4A90E2;
+      --secondary-soft: #EDF5FD;
+      --highlight: #F5C84C;
+      --highlight-bg: #FEF4D1;
+
+      --text-main: #1E2A38;
+      --text-sub: #52657A;
+      --text-muted: #8597AA;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* 細緻捲動條 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+    /* =========================================================
+       1. 頂部文青編輯室導覽列 (Clean Editorial Header)
+       ========================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* 左側品牌 */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* 中央模式分段切換 */
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .mode-tab {
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+      transition: all 0.18s ease;
+    }
+
+    .mode-tab:hover {
+      color: var(--text-main);
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 右側工具列 */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .theme-pill {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .theme-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    /* =========================================================
+       2. 主工作區雙欄佈局（左側 270px 控制欄 ＋ 右側主舞台）
+       ========================================================= */
+    .workspace {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px 20px 40px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* 左側邊欄 */
+    .sidebar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 74px;
+    }
+
+    .side-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .side-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: 0.4px;
+    }
+
+    .side-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* ① 歌曲 2x2 視覺小卡片網格 */
+    .song-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .song-thumb {
+      position: relative;
+      height: 76px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .song-thumb:hover {
+      transform: translateY(-2px);
+    }
+
+    .song-thumb.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .song-thumb-icon {
+      opacity: 0.9;
+      align-self: flex-end;
+    }
+
+    .song-thumb-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-meta-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    /* ② ③ ④ 側欄按鈕群組 */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .side-pill {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      transition: all 0.15s ease;
+    }
+
+    .side-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .side-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .side-pill.cancel-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border-style: dashed;
+    }
+
+    .side-divider {
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* =========================================================
+       3. 右側主舞台 (Main Stage)
+       ========================================================= */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* --- 上方雙欄：左 55% 影片 ＋ 右 45% 文青大字焦點區 --- */
+    .upper-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .upper-split.lyrics-only {
+      grid-template-columns: 1fr;
+    }
+
+    .video-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .video-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .mini-switch button {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .mini-switch button.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .video-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    /* 模擬同步試播舞台（無 Error 153） */
+    .sim-canvas {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sim-canvas::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px);
+      background-size: 18px 18px;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .sim-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sim-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 22px;
+    }
+
+    .sim-eq span {
+      width: 4px;
+      height: 6px;
+      border-radius: 3px;
+      background: #FFFFFF;
+      animation: eqAnim 0.75s ease-in-out infinite alternate;
+      animation-play-state: paused;
+      opacity: 0.55;
+    }
+
+    .sim-eq.playing span {
+      animation-play-state: running;
+      opacity: 1;
+    }
+
+    .sim-eq span:nth-child(2) { animation-delay: 0.15s; }
+    .sim-eq span:nth-child(3) { animation-delay: 0.3s; }
+    .sim-eq span:nth-child(4) { animation-delay: 0.1s; }
+    .sim-eq span:nth-child(5) { animation-delay: 0.25s; }
+
+    @keyframes eqAnim {
+      0% { height: 5px; }
+      100% { height: 22px; }
+    }
+
+    .sim-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.32);
+      backdrop-filter: blur(4px);
+    }
+
+    /* --- 右側 45%：文青大字焦點區 (Literary Focus Card) --- */
+    .focus-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 4px 4px 4px 6px;
+      min-width: 0;
+    }
+
+    .focus-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .concept-code {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.15;
+      letter-spacing: 0.5px;
+    }
+
+    .concept-next {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* 仿和弦圖格線的「考點速記方格」 */
+    .formula-box {
+      width: 138px;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--bg-page);
+      overflow: hidden;
+    }
+
+    .formula-box-head {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: 0.5px;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .formula-cell {
+      padding: 6px 5px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .formula-cell:nth-child(2n) { border-right: none; }
+    .formula-cell:nth-last-child(-n+2) { border-bottom: none; }
+
+    .formula-cell.accent {
+      background: var(--highlight-bg);
+      color: var(--text-main);
+    }
+
+    /* 中央大字文青襯線體歌詞 */
+    .focus-lyric-wrap {
+      padding: 12px 0;
+      min-height: 84px;
+      display: flex;
+      align-items: center;
+    }
+
+    .focus-lyric {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--text-main);
+      letter-spacing: 0.4px;
+    }
+
+    .focus-lyric mark,
+    .srt-text mark {
+      background: var(--highlight-bg);
+      color: var(--text-main);
+      padding: 0 5px;
+      border-radius: 5px;
+      font-weight: 800;
+    }
+
+    /* 底部進度小圓點 */
+    .focus-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .p-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      transition: all 0.2s;
+    }
+
+    .p-dot.active {
+      width: 18px;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+
+    .focus-counter {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       4. 中段播放控制列 (Middle Transport Bar)
+       ========================================================= */
+    .transport-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+    }
+
+    .btn-play-main {
+      padding: 8px 18px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 96px;
+      justify-content: center;
+      transition: background 0.16s, transform 0.12s;
+    }
+
+    .btn-play-main:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .time-display {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      min-width: 90px;
+    }
+
+    .seek-track {
+      flex: 1;
+      min-width: 160px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .seek-loop-range {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--secondary-soft);
+      border-left: 2px solid var(--secondary);
+      border-right: 2px solid var(--secondary);
+      display: none;
+    }
+
+    .seek-fill {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    .shortcut-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       5. 下方同步 SRT 歌詞時間軸 (Editorial Sheet Timeline)
+       ========================================================= */
+    .timeline-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .timeline-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .srt-list {
+      max-height: 310px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .srt-row {
+      display: grid;
+      grid-template-columns: 58px 82px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .srt-row:last-child {
+      border-bottom: none;
+    }
+
+    .srt-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .srt-row.active {
+      background: var(--primary-soft);
+      border-left: 3px solid var(--primary);
+    }
+
+    .srt-time {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .srt-row.active .srt-time {
+      color: var(--primary-dark);
+    }
+
+    .srt-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-sub);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .srt-row.active .srt-tag {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .srt-text {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .srt-row.active .srt-text {
+      font-weight: 800;
+    }
+
+    /* =========================================================
+       6. 考點總覽模式 (Concept Overview Grid)
+       ========================================================= */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .overview-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .overview-card-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .overview-card-body {
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.55;
+    }
+
+    /* =========================================================
+       7. 老師後台示範彈窗 (Firebase + SRT Upload Modal)
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(30, 42, 56, 0.48);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .form-input {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-page);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    .srt-dropzone {
+      border: 1.5px dashed var(--primary);
+      background: var(--primary-soft);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text-main);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 70;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================
+       響應式調整（平板與手機）
+       ========================================================= */
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+      }
+      .song-grid-2x2 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .upper-split {
+        grid-template-columns: 1fr;
+      }
+      .song-grid-2x2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .srt-row {
+        grid-template-columns: 50px minmax(0, 1fr);
+      }
+      .srt-tag {
+        display: none;
+      }
+      .shortcut-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body data-theme="macaron">
+
+  <!-- =========================================================
+       1. 頂部文青編輯室導覽列
+       ========================================================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- 極簡原子＋音符 SVG -->
+          <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+            <ellipse cx="16" cy="16" rx="12" ry="4.5" stroke="currentColor" stroke-width="1.8" transform="rotate(30 16 16)"/>
+            <ellipse cx="16" cy="16" rx="12" ry="4.5" stroke="currentColor" stroke-width="1.8" transform="rotate(-30 16 16)" opacity="0.7"/>
+            <circle cx="15" cy="18.5" r="2.6" fill="currentColor"/>
+            <path d="M17.6 18.5V10.5L22 9.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">理化點歌機</div>
+          <div class="brand-sub">SCIENCE JUKEBOX · PHYSICS · CHEMISTRY · SRT</div>
+        </div>
+      </a>
+
+      <!-- 中央模式分段切換 -->
+      <nav class="mode-tabs" role="tablist" aria-label="檢視模式">
+        <button class="mode-tab active" data-mode="mv" role="tab" type="button">🎬 影片＋歌詞</button>
+        <button class="mode-tab" data-mode="lyrics" role="tab" type="button">💿 純歌詞練唱</button>
+        <button class="mode-tab" data-mode="overview" role="tab" type="button">📝 考點總覽</button>
+      </nav>
+
+      <!-- 右側工具列：主題切換 ＋ 回作品首頁 ＋ 老師後台 -->
+      <div class="header-actions">
+        <button id="btn-theme-toggle" class="pill-btn theme-pill" type="button" title="切換個人配色主題">
+          <span class="theme-dot"></span>
+          <span id="theme-label">🎨 馬卡龍實驗室</span>
+        </button>
+        <a href="https://chenhan12345.github.io/" class="pill-btn">
+          ← 回作品首頁
+        </a>
+        <button id="btn-open-admin" class="pill-btn" type="button">⚙️ 老師後台</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       2. 雙欄主工作區
+       ========================================================= -->
+  <div class="workspace">
+    <!-- 左側邊欄 -->
+    <aside class="sidebar">
+      <!-- ① 歌曲 -->
+      <div>
+        <div class="side-section-head">
+          <span class="side-label">① 歌曲</span>
+          <span id="song-count-badge" class="side-count">共 4 首</span>
+        </div>
+        <div id="song-grid" class="song-grid-2x2"></div>
+        <div id="song-meta-note" class="song-meta-note"></div>
+      </div>
+
+      <div class="side-divider"></div>
+
+      <!-- ② 單元分類 -->
+      <div>
+        <div class="side-section-head">
+          <span class="side-label">② 單元分類</span>
+        </div>
+        <div id="cat-group" class="pill-group">
+          <button class="side-pill active" data-cat="all" type="button">全部</button>
+          <button class="side-pill" data-cat="atom" type="button">原子元素</button>
+          <button class="side-pill" data-cat="chem" type="button">化學反應</button>
+          <button class="side-pill" data-cat="optics" type="button">光與波動</button>
+          <button class="side-pill" data-cat="force" type="button">力與電學</button>
+        </div>
+      </div>
+
+      <div class="side-divider"></div>
+
+      <!-- ③ 播放速度 -->
+      <div>
+        <div class="side-section-head">
+          <span class="side-label">③ 播放速度</span>
+          <span id="speed-label" class="side-count">1.00x</span>
+        </div>
+        <input id="speed-slider" type="range" min="0.75" max="1.25" step="0.05" value="1"
+          style="width:100%;accent-color:var(--primary);margin-bottom:8px;cursor:pointer;" />
+        <div id="speed-group" class="pill-group">
+          <button class="side-pill" data-speed="0.75" type="button">0.75x 慢速</button>
+          <button class="side-pill active" data-speed="1" type="button">1.0x 標準</button>
+          <button class="side-pill" data-speed="1.25" type="button">1.25x 複習</button>
+        </div>
+      </div>
+
+      <div class="side-divider"></div>
+
+      <!-- ④ 段落循環 -->
+      <div>
+        <div class="side-section-head">
+          <span class="side-label">④ 段落循環</span>
+        </div>
+        <div id="loop-group" class="pill-group">
+          <button class="side-pill" data-loop="verse" type="button">前奏+主歌</button>
+          <button class="side-pill" data-loop="chorus" type="button">副歌考點</button>
+          <button class="side-pill" data-loop="bridge" type="button">橋段</button>
+          <button class="side-pill cancel-btn" data-loop="none" type="button">× 取消循環</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右側主舞台 -->
+    <main class="stage">
+      <!-- 模式：MV＋同步詞 / 純詞背誦 -->
+      <div id="stage-practice">
+        <!-- 上方雙欄面板 -->
+        <section class="panel" style="margin-bottom:16px;">
+          <div id="upper-split" class="upper-split">
+            <!-- 左 55%：16:9 播放器 -->
+            <div id="video-col" class="video-col">
+              <div class="video-toolbar">
+                <div class="mini-switch">
+                  <button id="btn-vid-yt" class="active" type="button">YouTube 播放</button>
+                  <button id="btn-vid-sim" type="button">模擬同步試播</button>
+                </div>
+                <span style="font-size:11px;color:var(--text-muted);" id="video-hint">載入中...</span>
+              </div>
+
+              <div id="video-frame" class="video-frame"></div>
+            </div>
+
+            <!-- 右 45%：文青大字焦點區 -->
+            <div class="focus-col">
+              <div class="focus-top">
+                <div>
+                  <div id="focus-concept" class="concept-code">1A 鹼金屬</div>
+                  <div id="focus-next" class="concept-next">下一個考點：7A 鹵素</div>
+                </div>
+
+                <!-- 仿和弦圖格線的「考點速記方格」 -->
+                <div class="formula-box">
+                  <div id="formula-title" class="formula-box-head">考點速記</div>
+                  <div id="formula-grid" class="formula-grid"></div>
+                </div>
+              </div>
+
+              <div class="focus-lyric-wrap">
+                <div id="focus-lyric" class="focus-lyric">載入中...</div>
+              </div>
+
+              <div class="focus-footer">
+                <div id="progress-dots" class="progress-dots"></div>
+                <span id="focus-counter" class="focus-counter">第 1 句 · 共 8 句</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 中段播放控制列 -->
+        <section class="panel transport-bar" style="margin-bottom:16px;">
+          <button id="btn-play" class="btn-play-main" type="button">▶ 播放</button>
+          <div id="time-display" class="time-display">0:00 / 0:48</div>
+          <div id="seek-track" class="seek-track" title="點擊跳轉時間">
+            <div id="seek-loop-range" class="seek-loop-range"></div>
+            <div id="seek-fill" class="seek-fill"></div>
+          </div>
+          <span class="shortcut-hint">空白鍵播放・點擊下方歌詞可跳轉</span>
+        </section>
+
+        <!-- 下方同步 SRT 歌詞時間軸 -->
+        <section class="panel">
+          <div class="timeline-head">
+            <div class="timeline-title">
+              <span>🎼 同步 SRT 歌詞時間軸</span>
+              <span id="loop-status-badge" style="font-size:11.5px;color:var(--primary);font-weight:700;"></span>
+            </div>
+            <span style="font-size:11.5px;color:var(--text-muted);">點擊任一句立即跳轉</span>
+          </div>
+          <div id="srt-list" class="srt-list"></div>
+        </section>
+      </div>
+
+      <!-- 模式：考點總覽 -->
+      <section id="stage-overview" class="panel" style="display:none;">
+        <div class="timeline-head">
+          <div class="timeline-title" id="overview-title">📚 本曲理化考點總覽</div>
+          <span style="font-size:12px;color:var(--text-muted);">整理自 SRT 同步歌詞與速記方格</span>
+        </div>
+        <div id="overview-grid" class="overview-grid" style="margin-top:14px;"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       老師後台彈窗（Firebase Google 驗證 ＋ 歌曲 CRUD ＋ .srt 上傳）
+       ========================================================= -->
+  <div id="admin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+    <div class="modal-box" style="max-width:640px;">
+      <div class="modal-head">
+        <h2 id="admin-title" class="modal-title">⚙️ 理化點歌機｜老師管理後台</h2>
+        <button id="btn-close-admin" type="button" style="font-size:18px;color:var(--text-muted);">✕</button>
+      </div>
+
+      <!-- 登入驗證區塊 -->
+      <div id="admin-auth-gate" style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;">
+        <p style="font-size:13px;color:var(--text-sub);margin-bottom:12px;">
+          請使用老師管理員帳號（<code>chartan12345@gmail.com</code>）登入後，即可直接上架新歌、上傳 <code>.srt</code> 字幕與調整順序，免重新編輯網頁！
+        </p>
+        <div id="admin-auth-msg" style="font-size:12px;color:#c0392b;font-weight:700;margin-bottom:10px;display:none;"></div>
+        <button id="btn-admin-google-login" class="btn-play-main" type="button">🔐 使用老師 Google 帳號登入</button>
+        <button id="btn-admin-google-logout" class="pill-btn" type="button" style="display:none;margin-left:8px;">登出</button>
+      </div>
+
+      <!-- 已驗證老師管理內容 -->
+      <div id="admin-panel-body" style="display:none;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--text-sub);">
+          <span id="admin-user-label">✅ 已登入老師帳號</span>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-admin-new" class="pill-btn" type="button">➕ 新增歌曲</button>
+            <button id="btn-admin-seed" class="pill-btn" type="button" title="將內建 5 首範例寫入雲端">📥 匯入範例歌單</button>
+            <button id="btn-admin-logout2" class="pill-btn" type="button">登出</button>
+          </div>
+        </div>
+
+        <!-- 歌曲管理列表 -->
+        <div style="border:1px solid var(--border);border-radius:10px;padding:10px;max-height:190px;overflow-y:auto;background:var(--bg-page);">
+          <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:var(--text-main);">雲端歌曲列表（點 ✏️ 編輯 / ⬆️⬇️ 調整順序）</div>
+          <div id="admin-song-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+
+        <!-- 新增／編輯表單 -->
+        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:10px;">
+          <div id="admin-form-heading" style="font-size:13.5px;font-weight:800;color:var(--primary-dark);">➕ 新增歌曲</div>
+          <input id="admin-edit-id" type="hidden" value="" />
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-group">
+              <label class="form-label" for="admin-song-title">歌曲名稱（必填）</label>
+              <input id="admin-song-title" class="form-input" type="text" placeholder="例如：莫耳數之歌" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="admin-song-cat">單元分類</label>
+              <select id="admin-song-cat" class="form-input">
+                <option value="atom">原子元素</option>
+                <option value="chem">化學反應</option>
+                <option value="optics">光與波動</option>
+                <option value="force">力與電學</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-group">
+              <label class="form-label" for="admin-song-unit">副標單元說明</label>
+              <input id="admin-song-unit" class="form-input" type="text" placeholder="例如：國二下｜化學計量" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="admin-yt-url">YouTube 網址或 11 碼 ID</label>
+              <input id="admin-yt-url" class="form-input" type="text" placeholder="https://youtu.be/..." />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="form-group">
+              <label class="form-label" for="admin-gradient">主題漸層配色</label>
+              <select id="admin-gradient" class="form-input">
+                <option value="linear-gradient(135deg, #3B9B74 0%, #5DADE2 100%)">薄荷青藍</option>
+                <option value="linear-gradient(135deg, #E66B9C 0%, #F5B041 100%)">櫻花琥珀</option>
+                <option value="linear-gradient(135deg, #2E86C1 0%, #4FB98E 100%)">晴空翡翠</option>
+                <option value="linear-gradient(135deg, #8E44AD 0%, #F59EC0 100%)">薰衣草粉</option>
+                <option value="linear-gradient(135deg, #1E5AA8 0%, #E6A82E 100%)">海藍銀杏</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="admin-icon">SVG 圖示</label>
+              <select id="admin-icon" class="form-input">
+                <option value="atom">⚛️ 原子 (atom)</option>
+                <option value="flask">🧪 燒瓶 (flask)</option>
+                <option value="prism">🔺 稜鏡 (prism)</option>
+                <option value="drop">💧 水滴 (drop)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="admin-keywords">自動螢光考點詞（逗號分隔）</label>
+            <input id="admin-keywords" class="form-input" type="text" placeholder="莫耳, 分子量, 亞佛加厥數" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="admin-srt-text">上傳 .srt 字幕檔（或直接貼上 SRT 原始文字）</label>
+            <label class="srt-dropzone" id="admin-srt-dropzone" style="cursor:pointer;">
+              <input id="admin-srt-file" type="file" accept=".srt,.txt" style="display:none;" />
+              <span id="admin-srt-status">📄 點擊或拖曳選擇電腦中的 .srt 檔案（自動解析時間軸）</span>
+            </label>
+            <textarea id="admin-srt-text" class="form-input" rows="4"
+              placeholder="1&#10;00:00:00,000 --> 00:00:06,000&#10;一莫耳等於 6 × 10²³ 個粒子..."></textarea>
+          </div>
+
+          <details style="font-size:12px;color:var(--text-sub);">
+            <summary style="cursor:pointer;font-weight:700;">⏱️ 段落循環秒數設定（選填，未填自動依總長三等分）</summary>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;">
+              <div><label class="form-label">主歌 起-迄(秒)</label><div style="display:flex;gap:4px;"><input id="sec-v-s" class="form-input" type="number" placeholder="0" style="width:100%"/><input id="sec-v-e" class="form-input" type="number" placeholder="45" style="width:100%"/></div></div>
+              <div><label class="form-label">副歌 起-迄(秒)</label><div style="display:flex;gap:4px;"><input id="sec-c-s" class="form-input" type="number" placeholder="45" style="width:100%"/><input id="sec-c-e" class="form-input" type="number" placeholder="110" style="width:100%"/></div></div>
+              <div><label class="form-label">橋段 起-迄(秒)</label><div style="display:flex;gap:4px;"><input id="sec-b-s" class="form-input" type="number" placeholder="110" style="width:100%"/><input id="sec-b-e" class="form-input" type="number" placeholder="168" style="width:100%"/></div></div>
+            </div>
+          </details>
+
+          <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px;">
+            <button id="btn-cancel-admin" class="pill-btn" type="button">關閉</button>
+            <button id="btn-publish-song" class="btn-play-main" type="button">☁️ 發布／儲存至雲端</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 輕量提示 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getDatabase, ref, onValue, set, remove, update, get } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    const TEACHER_ADMIN_EMAIL = "chartan12345@gmail.com";
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDtsAIK97o-Z3twulL0LKMhFYkcKrjbtGo",
+      authDomain: "ddjh-game-lobby.firebaseapp.com",
+      databaseURL: "https://ddjh-game-lobby-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ddjh-game-lobby",
+      storageBucket: "ddjh-game-lobby.firebasestorage.app",
+      messagingSenderId: "946925280740",
+      appId: "1:946925280740:web:db4421862c13c477fd3bf1"
+    };
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const provider = new GoogleAuthProvider();
+    let currentTeacherUser = null;
+    let isCloudLoaded = false;
+
+    const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    function srtTimeToSec(timeStr) {
+      const m = String(timeStr || "").trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+      if (!m) return 0;
+      return parseInt(m[1], 10) * 3600 + parseInt(m[2], 10) * 60 + parseInt(m[3], 10) + parseInt(m[4], 10) / 1000;
+    }
+
+    function parseSRT(srtText) {
+      const blocks = String(srtText || "").replace(/\r/g, "").trim().split(/\n\s*\n/);
+      const result = [];
+      for (const block of blocks) {
+        const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+        if (lines.length < 2) continue;
+        const idx = lines.findIndex(l => l.includes("-->"));
+        if (idx === -1) continue;
+        const [startRaw, endRaw] = lines[idx].split("-->");
+        const text = lines.slice(idx + 1).join(" ");
+        if (!text) continue;
+        result.push({ start: srtTimeToSec(startRaw), end: srtTimeToSec(endRaw), text });
+      }
+      return result;
+    }
+
+    function extractYoutubeId(raw) {
+      const s = String(raw || "").trim();
+      const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      if (m) return m[1];
+      return /^[a-zA-Z0-9_-]{11}$/.test(s) ? s : "";
+    }
+
+    // 內建 5 首國中理化範例歌曲（當雲端尚無資料或離線時自動載入）
+    const DEFAULT_SONGS = [
+      {
+        id: "periodic-table", title: "元素週期表之歌", category: "atom", unit: "國二上｜原子與元素",
+        metaNote: "J-Rock 節奏 · 8 句同步考點 · 範例歌曲", youtubeId: "dQw4w9WgXcQ",
+        gradient: "linear-gradient(135deg, #3B9B74 0%, #5DADE2 100%)", svgIcon: "atom", duration: 48, order: 1,
+        keywords: ["週期", "族", "氫鋰鈉鉀", "鹼金屬", "鈹鎂鈣", "氟氯溴碘", "氦氖氬氪", "汞", "溴"],
+        sections: { verse: { label: "前奏+主歌", start: 0, end: 18 }, chorus: { label: "副歌考點", start: 18, end: 36 }, bridge: { label: "橋段", start: 36, end: 48 } },
+        lineMeta: [
+          { tag: "週期與族", concept: "週期表排列", boxTitle: "行列定義", boxCells: ["橫列＝週期", "直行＝族", "依原子序", "同族相似"] },
+          { tag: "1A 鹼金屬", concept: "1A 鹼金屬", boxTitle: "第 1 族", boxCells: ["Li 鋰", "Na 鈉", "K 鉀", "遇水產氫"] },
+          { tag: "2A 鹼土", concept: "2A 鹼土金屬", boxTitle: "第 2 族", boxCells: ["Be 鈹", "Mg 鎂", "Ca 鈣", "燃燒耀眼"] },
+          { tag: "7A 鹵素", concept: "17 族鹵素", boxTitle: "活潑非金屬", boxCells: ["F 氟", "Cl 氯", "Br 溴", "I 碘"] },
+          { tag: "8A 鈍氣", concept: "18 族鈍氣", boxTitle: "惰性氣體", boxCells: ["He 氦", "Ne 氖", "Ar 氬", "安定不反應"] },
+          { tag: "常溫液態", concept: "液態特例", boxTitle: "常溫液態", boxCells: ["金屬：Hg", "非金屬：Br₂", "汞＝水銀", "必考特例"] },
+          { tag: "金屬分界", concept: "階梯分界線", boxTitle: "性質比較", boxCells: ["左：金屬", "右：非金屬", "具延展性", "導電導熱"] },
+          { tag: "總複習", concept: "同族性質", boxTitle: "記憶口訣", boxCells: ["直行相似", "橫列遞變", "背熟符號", "滿分過關"] }
+        ],
+        srt: "1\n00:00:00,000 --> 00:00:06,000\n橫列叫做週期、直行叫做族，原子序從左到右排整齊\n\n2\n00:00:06,000 --> 00:00:12,000\n氫鋰鈉鉀鹼金屬，遇水反應好活潑還冒出氫氣\n\n3\n00:00:12,000 --> 00:00:18,000\n第二族鹼土金屬鈹鎂鈣，燃燒發出刺眼白色光芒\n\n4\n00:00:18,000 --> 00:00:24,000\n鹵素家族氟氯溴碘，活潑非金屬最愛搶走電子\n\n5\n00:00:24,000 --> 00:00:30,000\n鈍氣家族氦氖氬氪，最外層填滿安定不愛起反應\n\n6\n00:00:30,000 --> 00:00:36,000\n常溫下唯一液態金屬是汞，唯一液態非金屬就是溴\n\n7\n00:00:36,000 --> 00:00:42,000\n金屬大多在左邊具延展性，非金屬靠右邊色彩繽紛\n\n8\n00:00:42,000 --> 00:00:48,000\n同族元素化學性質最相似，跟著節奏唱完週期表全掌握"
+      },
+      {
+        id: "reaction-rate", title: "反應速率與活性", category: "chem", unit: "國二下｜化學反應",
+        metaNote: "City Pop 輕快節奏 · 碰撞學說與金屬活性順序", youtubeId: "dQw4w9WgXcQ",
+        gradient: "linear-gradient(135deg, #E66B9C 0%, #F5B041 100%)", svgIcon: "flask", duration: 42, order: 2,
+        keywords: ["有效碰撞", "溫度", "濃度", "接觸面積", "催化劑", "鉀鈉鈣鎂鋁", "氧化", "還原劑"],
+        sections: { verse: { label: "前奏+主歌", start: 0, end: 18 }, chorus: { label: "副歌考點", start: 18, end: 36 }, bridge: { label: "橋段", start: 36, end: 42 } },
+        lineMeta: [
+          { tag: "碰撞學說", concept: "有效碰撞", boxTitle: "碰撞條件", boxCells: ["方向正確", "能量足夠", "頻率越高", "速率越快"] },
+          { tag: "溫度濃度", concept: "溫度與濃度", boxTitle: "變因影響", boxCells: ["升溫→動能↑", "增濃→粒子↑", "速率加快", "正向影響"] },
+          { tag: "接觸面積", concept: "接觸面積", boxTitle: "顆粒大小", boxCells: ["磨成細粉", "面積變大", "反應變快", "如木屑燃燒"] },
+          { tag: "催化劑", concept: "催化劑特性", boxTitle: "MnO₂ 範例", boxCells: ["加快速率", "總量不變", "不消耗", "改變途徑"] },
+          { tag: "金屬活性", concept: "活性大小表", boxTitle: "前五名", boxCells: ["K 鉀", "Na 鈉", "Ca 鈣", "Mg 鎂 Al 鋁"] },
+          { tag: "氧化還原", concept: "氧化與還原", boxTitle: "角色對應", boxCells: ["活性大", "易氧化", "搶走氧", "當還原劑"] },
+          { tag: "高爐煉鐵", concept: "焦炭煉鐵", boxTitle: "活性比較", boxCells: ["C > Fe", "碳搶走氧", "還原氧化鐵", "得生鐵"] }
+        ],
+        srt: "1\n00:00:00,000 --> 00:00:06,000\n粒子要有足夠能量與正確方向，才能產生有效碰撞\n\n2\n00:00:06,000 --> 00:00:12,000\n升高溫度動能變大、提高濃度粒子更擁擠\n\n3\n00:00:12,000 --> 00:00:18,000\n把固體磨成細粉增加接觸面積，反應速率瞬間飆升\n\n4\n00:00:18,000 --> 00:00:24,000\n加上催化劑降低門檻，但記住最終產物總量不會增加\n\n5\n00:00:24,000 --> 00:00:30,000\n金屬活性口訣唱起來：鉀鈉鈣鎂鋁、碳鋅鐵錫鉛\n\n6\n00:00:30,000 --> 00:00:36,000\n活性越大越容易氧化搶走氧，自己就是最強還原劑\n\n7\n00:00:36,000 --> 00:00:42,000\n高爐煉鐵靠焦炭，碳的活性大於鐵把氧化鐵還原出來"
+      },
+      {
+        id: "light-shadow", title: "光影法則", category: "optics", unit: "國二上｜光與波動",
+        metaNote: "青春動漫風 · 針孔成像與面鏡透鏡口訣", youtubeId: "dQw4w9WgXcQ",
+        gradient: "linear-gradient(135deg, #2E86C1 0%, #4FB98E 100%)", svgIcon: "prism", duration: 36, order: 3,
+        keywords: ["直線前進", "針孔成像", "上下顛倒", "左右相反", "相似三角形", "凹面鏡", "凸透鏡"],
+        sections: { verse: { label: "前奏+主歌", start: 0, end: 12 }, chorus: { label: "副歌考點", start: 12, end: 24 }, bridge: { label: "橋段", start: 24, end: 36 } },
+        lineMeta: [
+          { tag: "光直進", concept: "光的直進性", boxTitle: "生活現象", boxCells: ["針孔成像", "日食月食", "皮影戲", "影長計算"] },
+          { tag: "針孔成像", concept: "針孔實像", boxTitle: "成像性質", boxCells: ["上下顛倒", "左右相反", "孔小較清晰", "但亮度變暗"] },
+          { tag: "比例計算", concept: "相似三角形", boxTitle: "核心公式", boxCells: ["像高 / 物高", "=", "像距 / 物距", "直接代數"] },
+          { tag: "凹面鏡", concept: "凹面鏡聚光", boxTitle: "焦點內外", boxCells: ["內：正立放大", "外：倒立實像", "汽車頭燈", "手電筒"] },
+          { tag: "凸透鏡", concept: "凸透鏡成像", boxTitle: "2F 分界", boxCells: ["2F 外縮小", "2F 上相等", "F 內放大鏡", "會聚光線"] },
+          { tag: "總整理", concept: "實像與虛像", boxTitle: "判斷秘訣", boxCells: ["實像皆倒立", "虛像皆正立", "實像可投影", "虛像用眼看"] }
+        ],
+        srt: "1\n00:00:00,000 --> 00:00:06,000\n在均勻介質中光線直線前進，穿過小孔留下倒立影像\n\n2\n00:00:06,000 --> 00:00:12,000\n針孔成像上下顛倒左右相反，孔越小越清晰但會變暗\n\n3\n00:00:12,000 --> 00:00:18,000\n畫出相似三角形比例最清楚，像高比物高等於像距比物距\n\n4\n00:00:18,000 --> 00:00:24,000\n凹面鏡與凸透鏡都會聚光，焦點內看見正立放大虛像\n\n5\n00:00:24,000 --> 00:00:30,000\n物體放在兩倍焦距上，剛好形成倒立相等實像\n\n6\n00:00:30,000 --> 00:00:36,000\n實像皆倒立可呈在紙屏上，虛像皆正立要透過鏡子看"
+      },
+      {
+        id: "acid-base", title: "酸鹼指示劑", category: "chem", unit: "國二下｜酸鹼鹽",
+        metaNote: "和風輕搖滾 · 石蕊、酚酞與中和放熱反應", youtubeId: "dQw4w9WgXcQ",
+        gradient: "linear-gradient(135deg, #8E44AD 0%, #F59EC0 100%)", svgIcon: "drop", duration: 36, order: 4,
+        keywords: ["氫離子", "氫氧根", "酸紅鹼藍", "酚酞", "pH", "放熱", "鹽類加上水"],
+        sections: { verse: { label: "前奏+主歌", start: 0, end: 12 }, chorus: { label: "副歌考點", start: 12, end: 24 }, bridge: { label: "橋段", start: 24, end: 36 } },
+        lineMeta: [
+          { tag: "酸鹼定義", concept: "H⁺ 與 OH⁻", boxTitle: "水溶液離子", boxCells: ["酸性：H⁺ 多", "鹼性：OH⁻ 多", "中性：相等", "皆可導電"] },
+          { tag: "石蕊試紙", concept: "石蕊變色", boxTitle: "經典口訣", boxCells: ["遇酸變紅", "遇鹼變藍", "中性不變", "酸紅鹼藍"] },
+          { tag: "酚酞指示", concept: "酚酞指示劑", boxTitle: "酚酞顏色", boxCells: ["酸性：無色", "中性：無色", "鹼性：粉紅", "滴定常用"] },
+          { tag: "pH 數值", concept: "pH 值範圍", boxTitle: "常溫 25°C", boxCells: ["pH < 7 酸", "pH = 7 中", "pH > 7 鹼", "差 1 差 10 倍"] },
+          { tag: "酸鹼中和", concept: "中和反應", boxTitle: "反應通式", boxCells: ["酸 ＋ 鹼", "→ 鹽 ＋ 水", "必為放熱", "溫度上升"] },
+          { tag: "生活應用", concept: "胃酸中和", boxTitle: "弱鹼制酸", boxCells: ["小蘇打", "氫氧化鎂", "中和胃酸", "不可用強鹼"] }
+        ],
+        srt: "1\n00:00:00,000 --> 00:00:06,000\n水溶液裡氫離子越多越酸，氫氧根稱霸就是鹼性\n\n2\n00:00:06,000 --> 00:00:12,000\n石蕊試紙口訣記在心裡：酸紅鹼藍絕對別搞混\n\n3\n00:00:12,000 --> 00:00:18,000\n酚酞指示劑遇酸無色透明，遇到鹼性馬上變粉紅色\n\n4\n00:00:18,000 --> 00:00:24,000\n常溫下 pH 小於七是酸性，大於七是鹼性每差一差十倍\n\n5\n00:00:24,000 --> 00:00:30,000\n酸鹼中和一定是放熱反應，生成鹽類加上水溫度上升\n\n6\n00:00:30,000 --> 00:00:36,000\n胃酸過多吃弱鹼制酸劑，理化觀念就藏在日常生活裡"
+      },
+      {
+        id: "mole-station", title: "莫耳數轉運站", category: "chem", unit: "國二下｜化學計量",
+        metaNote: "輕快節奏 · 質量、莫耳數與粒子數換算必殺口訣", youtubeId: "dQw4w9WgXcQ",
+        gradient: "linear-gradient(135deg, #1E5AA8 0%, #E6A82E 100%)", svgIcon: "atom", duration: 36, order: 5,
+        keywords: ["莫耳", "亞佛加厥數", "分子量", "質量", "粒子數", "化學計量"],
+        sections: { verse: { label: "前奏+主歌", start: 0, end: 12 }, chorus: { label: "副歌考點", start: 12, end: 24 }, bridge: { label: "橋段", start: 24, end: 36 } },
+        lineMeta: [
+          { tag: "莫耳定義", concept: "1 莫耳定義", boxTitle: "亞佛加厥數", boxCells: ["1 mol", "6 × 10²³", "超大單位", "數微觀粒子"] },
+          { tag: "分子量", concept: "原子量與分子量", boxTitle: "常見數值", boxCells: ["H=1, C=12", "N=14, O=16", "H₂O = 18", "CO₂ = 44"] },
+          { tag: "核心公式", concept: "莫耳換算公式", boxTitle: "必背公式", boxCells: ["n = W / M", "質量 ÷ 分子量", "得莫耳數", "乘 6×10²³"] },
+          { tag: "轉運站", concept: "莫耳轉運站", boxTitle: "解題核心", boxCells: ["質量 ↔ 莫耳", "莫耳 ↔ 粒子", "先換成莫耳", "再轉目標"] },
+          { tag: "係數比", concept: "反應係數比", boxTitle: "化學計量", boxCells: ["係數比", "＝ 莫耳數比", "＝ 分子數比", "≠ 質量比"] },
+          { tag: "總複習", concept: "計量通關", boxTitle: "檢查步驟", boxCells: ["先平衡式子", "算分子量", "求莫耳數", "輕鬆拿分"] }
+        ],
+        srt: "1\n00:00:00,000 --> 00:00:06,000\n微觀粒子太小數不完，一莫耳就是六乘十的二十三次方\n\n2\n00:00:06,000 --> 00:00:12,000\n記住亞佛加厥數別迷惘，把原子量加總就是分子量\n\n3\n00:00:12,000 --> 00:00:18,000\n質量除以分子量等於莫耳數，這道核心公式一定要背熟\n\n4\n00:00:18,000 --> 00:00:24,000\n莫耳轉運站是解題中心，質量換粒子數先轉成莫耳數\n\n5\n00:00:24,000 --> 00:00:30,000\n化學反應式先平衡係數，係數比等於莫耳數比不等於質量比\n\n6\n00:00:30,000 --> 00:00:36,000\n掌握化學計量三步驟，理化點歌機陪你輕鬆拿高分"
+      }
+    ];
+
+    let SONGS_DATA = DEFAULT_SONGS.map(s => ({ ...s, parsedSRT: parseSRT(s.srt) }));
+
+    function getThumbSVG(type) {
+      const map = {
+        atom: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><ellipse cx="16" cy="16" rx="12" ry="4.5" stroke="#fff" stroke-width="1.8" transform="rotate(30 16 16)"/><ellipse cx="16" cy="16" rx="12" ry="4.5" stroke="#fff" stroke-width="1.8" transform="rotate(-30 16 16)"/><circle cx="16" cy="16" r="2.8" fill="#fff"/></svg>`,
+        flask: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M12 6h8M14 6v7L8 24a2 2 0 0 0 1.7 3h12.6A2 2 0 0 0 24 24l-6-11V6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`,
+        prism: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><polygon points="16,6 27,25 5,25" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><line x1="2" y1="18" x2="11" y2="16" stroke="#fff" stroke-width="1.8"/></svg>`,
+        drop: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M16 5C16 5 8 14.5 8 20a8 8 0 0 0 16 0c0-5.5-8-15-8-15z" stroke="#fff" stroke-width="2"/></svg>`
+      };
+      return map[type] || map.atom;
+    }
+
+    const THEME_KEY = "science_jukebox_theme";
+    const state = {
+      theme: localStorage.getItem(THEME_KEY) === "ocean" ? "ocean" : "macaron",
+      mode: "mv",
+      videoMode: "yt",
+      activeCat: "all",
+      currentSongId: SONGS_DATA[0].id,
+      isPlaying: false,
+      currentTime: 0,
+      speed: 1,
+      loopSection: "none",
+      activeLineIdx: 0,
+      uploadedSRTText: ""
+    };
+
+    let simTimerId = null;
+    let ytSyncTimer = null;
+    let ytPlayer = null;
+    let ytApiReady = false;
+    let ytReadyPromise = null;
+
+    function loadYouTubeAPI() {
+      if (ytApiReady && window.YT?.Player) return Promise.resolve();
+      if (ytReadyPromise) return ytReadyPromise;
+      ytReadyPromise = new Promise((resolve) => {
+        const prev = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => {
+          ytApiReady = true;
+          if (typeof prev === "function") prev();
+          resolve();
+        };
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(tag);
+      });
+      return ytReadyPromise;
+    }
+
+    function destroyYtPlayer() {
+      clearInterval(ytSyncTimer);
+      ytSyncTimer = null;
+      if (ytPlayer && typeof ytPlayer.destroy === "function") {
+        try { ytPlayer.destroy(); } catch {}
+      }
+      ytPlayer = null;
+    }
+
+    function startYtSyncLoop() {
+      clearInterval(ytSyncTimer);
+      ytSyncTimer = setInterval(() => {
+        if (state.videoMode !== "yt" || !ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
+        const song = getSong();
+        const t = Number(ytPlayer.getCurrentTime()) || 0;
+        const ytDur = Number(ytPlayer.getDuration?.() || 0);
+        if (ytDur > 0 && Math.abs(song.duration - ytDur) > 2) song.duration = Math.ceil(ytDur);
+        state.currentTime = t;
+        if (state.loopSection !== "none" && song.sections?.[state.loopSection]) {
+          const sec = song.sections[state.loopSection];
+          if (t >= sec.end) {
+            try { ytPlayer.seekTo(sec.start, true); } catch {}
+          }
+        }
+        updateSyncUI(false);
+      }, 150);
+    }
+
+    function getSong() {
+      return SONGS_DATA.find(s => s.id === state.currentSongId) || SONGS_DATA[0];
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function fmtSRTBadge(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function highlightKeywords(text, keywords = []) {
+      let out = escapeHtml(text);
+      const sorted = [...(keywords || [])].filter(Boolean).sort((a, b) => b.length - a.length);
+      for (const kw of sorted) {
+        const escKw = escapeHtml(kw).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        out = out.replace(new RegExp(escKw, "g"), `<mark>${escapeHtml(kw)}</mark>`);
+      }
+      return out;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function applyTheme(t) {
+      state.theme = t === "ocean" ? "ocean" : "macaron";
+      localStorage.setItem(THEME_KEY, state.theme);
+      document.body.setAttribute("data-theme", state.theme);
+      document.getElementById("theme-label").textContent =
+        state.theme === "macaron" ? "🎨 馬卡龍實驗室" : "🎨 海藍×銀杏金";
+    }
+
+    function renderSongGrid() {
+      const filtered = state.activeCat === "all"
+        ? SONGS_DATA
+        : SONGS_DATA.filter(s => s.category === state.activeCat);
+      document.getElementById("song-count-badge").textContent = `共 ${filtered.length} 首`;
+      const grid = document.getElementById("song-grid");
+      grid.innerHTML = filtered.length ? filtered.map(s => `
+        <button type="button" class="song-thumb ${s.id === state.currentSongId ? "active" : ""}"
+          data-id="${escapeHtml(s.id)}" style="background:${escapeHtml(s.gradient || "linear-gradient(135deg,#3B9B74,#5DADE2)")};">
+          <div class="song-thumb-icon">${getThumbSVG(s.svgIcon)}</div>
+          <div class="song-thumb-title">${escapeHtml(s.title)}</div>
+        </button>
+      `).join("") : `<div style="grid-column:1/-1;font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">此分類目前尚無歌曲</div>`;
+      grid.querySelectorAll(".song-thumb").forEach(btn => {
+        btn.addEventListener("click", () => selectSong(btn.dataset.id));
+      });
+      document.getElementById("song-meta-note").textContent = getSong()?.metaNote || "";
+    }
+
+    async function renderVideoBox() {
+      const song = getSong();
+      const box = document.getElementById("video-frame");
+      document.getElementById("btn-vid-sim").classList.toggle("active", state.videoMode === "sim");
+      document.getElementById("btn-vid-yt").classList.toggle("active", state.videoMode === "yt");
+      const hintEl = document.getElementById("video-hint");
+
+      if (state.videoMode === "yt") {
+        hintEl.innerHTML = `<a href="https://www.youtube.com/watch?v=${escapeHtml(song.youtubeId)}" target="_blank" rel="noopener noreferrer" style="color:var(--text-muted);text-decoration:underline;">另開 YouTube 觀看 ↗</a>`;
+        destroyYtPlayer();
+        box.innerHTML = `<div id="yt-player-host" style="width:100%;height:100%;"></div>`;
+        try {
+          await loadYouTubeAPI();
+          ytPlayer = new YT.Player("yt-player-host", {
+            videoId: song.youtubeId,
+            playerVars: { rel: 0, enablejsapi: 1, modestbranding: 1, origin: window.location.origin },
+            events: {
+              onReady: (e) => {
+                const iframe = e.target.getIframe?.();
+                if (iframe) {
+                  iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+                  iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+                  iframe.setAttribute("allowfullscreen", "");
+                }
+                try { e.target.setPlaybackRate(state.speed); } catch {}
+                const ytDur = Number(e.target.getDuration?.() || 0);
+                if (ytDur > 0) song.duration = Math.ceil(ytDur);
+                updateSyncUI(false);
+                startYtSyncLoop();
+              },
+              onStateChange: (e) => {
+                const playing = e.data === YT.PlayerState.PLAYING;
+                state.isPlaying = playing;
+                document.getElementById("btn-play").textContent = playing ? "⏸ 暫停" : "▶ 播放";
+                if (playing) startYtSyncLoop();
+              }
+            }
+          });
+        } catch {
+          box.innerHTML = `<iframe src="https://www.youtube.com/embed/${escapeHtml(song.youtubeId)}?rel=0&enablejsapi=1" title="${escapeHtml(song.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+        }
+      } else {
+        destroyYtPlayer();
+        hintEl.textContent = "模擬同步試播（點擊播放體驗 SRT）";
+        box.innerHTML = `
+          <div class="sim-canvas" style="background:${escapeHtml(song.gradient || "linear-gradient(135deg,#3B9B74,#5DADE2)")};">
+            <div class="sim-content">
+              ${getThumbSVG(song.svgIcon)}
+              <div style="font-family:var(--font-serif);font-size:20px;font-weight:800;">${escapeHtml(song.title)}</div>
+              <div class="sim-eq ${state.isPlaying ? "playing" : ""}" id="sim-eq"><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="sim-badge">${escapeHtml(song.unit)} · 模擬同步試播中</div>
+            </div>
+          </div>`;
+      }
+    }
+
+    function renderSRTTimeline() {
+      const song = getSong();
+      const list = document.getElementById("srt-list");
+      const lines = song.parsedSRT || [];
+      if (!lines.length) {
+        list.innerHTML = `<div style="padding:14px;font-size:13px;color:var(--text-muted);text-align:center;">這首歌尚未加入 SRT 歌詞字幕</div>`;
+        return;
+      }
+      list.innerHTML = lines.map((line, idx) => {
+        const meta = (song.lineMeta && song.lineMeta[idx]) || { tag: `第 ${idx + 1} 句` };
+        return `
+          <div class="srt-row ${idx === state.activeLineIdx ? "active" : ""}" data-idx="${idx}">
+            <div class="srt-time">${fmtSRTBadge(line.start)}</div>
+            <div class="srt-tag">${escapeHtml(meta.tag || `第 ${idx + 1} 句`)}</div>
+            <div class="srt-text">${highlightKeywords(line.text, song.keywords)}</div>
+          </div>`;
+      }).join("");
+      list.querySelectorAll(".srt-row").forEach(row => {
+        row.addEventListener("click", () => {
+          const idx = parseInt(row.dataset.idx, 10);
+          const target = lines[idx];
+          if (!target) return;
+          seekToTime(target.start + 0.05);
+          if (!state.isPlaying) togglePlay(true);
+        });
+      });
+    }
+
+    function renderOverview() {
+      const song = getSong();
+      document.getElementById("overview-title").textContent = `📚 《${song.title}》理化考點總覽`;
+      const lines = song.parsedSRT || [];
+      document.getElementById("overview-grid").innerHTML = lines.map((line, idx) => {
+        const meta = (song.lineMeta && song.lineMeta[idx]) || { concept: `重點 ${idx + 1}`, boxCells: [] };
+        return `
+          <div class="overview-card">
+            <div class="overview-card-title">${escapeHtml(meta.concept || meta.tag || `重點 ${idx + 1}`)}</div>
+            <div class="overview-card-body">${highlightKeywords(line.text, song.keywords)}</div>
+            ${meta.boxCells?.length ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;">${meta.boxCells.map(c => `<span style="font-size:11px;padding:2px 7px;border-radius:6px;background:var(--primary-soft);color:var(--primary-dark);font-weight:700;">${escapeHtml(c)}</span>`).join("")}</div>` : ""}
+          </div>`;
+      }).join("");
+    }
+
+    function updateSyncUI(shouldScroll = false) {
+      const song = getSong();
+      const lines = song.parsedSRT || [];
+      const dur = Math.max(1, Number(song.duration) || 1);
+      document.getElementById("time-display").textContent = `${fmtTime(state.currentTime)} / ${fmtTime(dur)}`;
+      document.getElementById("seek-fill").style.width = `${Math.min(100, (state.currentTime / dur) * 100)}%`;
+
+      const loopBar = document.getElementById("seek-loop-range");
+      const loopBadge = document.getElementById("loop-status-badge");
+      if (state.loopSection !== "none" && song.sections?.[state.loopSection]) {
+        const sec = song.sections[state.loopSection];
+        loopBar.style.display = "block";
+        loopBar.style.left = `${(sec.start / dur) * 100}%`;
+        loopBar.style.width = `${Math.max(1, ((sec.end - sec.start) / dur) * 100)}%`;
+        loopBadge.textContent = `🔁 循環中：${sec.label}`;
+      } else {
+        loopBar.style.display = "none";
+        loopBadge.textContent = "";
+      }
+
+      if (!lines.length) {
+        document.getElementById("focus-concept").textContent = song.title;
+        document.getElementById("focus-next").textContent = "";
+        document.getElementById("focus-lyric").textContent = "尚無同步字幕";
+        document.getElementById("focus-counter").textContent = "0 句";
+        return;
+      }
+
+      let idx = lines.findIndex(l => state.currentTime >= l.start && state.currentTime < l.end);
+      if (idx === -1) idx = state.currentTime >= lines[lines.length - 1].end ? lines.length - 1 : 0;
+      const changed = idx !== state.activeLineIdx;
+      state.activeLineIdx = idx;
+
+      const curLine = lines[idx];
+      const meta = (song.lineMeta && song.lineMeta[idx]) || {
+        concept: song.title, boxTitle: "SRT 同步",
+        boxCells: ["點擊跳轉", "空白鍵暫停", song.unit || "理化", `第 ${idx + 1} 句`]
+      };
+      const nextMeta = (song.lineMeta && song.lineMeta[idx + 1]) || null;
+      document.getElementById("focus-concept").textContent = meta.concept || song.title;
+      document.getElementById("focus-next").textContent = nextMeta ? `下一個考點：${nextMeta.concept}` : "已達本曲最後一個考點";
+      document.getElementById("focus-lyric").innerHTML = highlightKeywords(curLine.text, song.keywords);
+      document.getElementById("formula-title").textContent = meta.boxTitle || "考點速記";
+      document.getElementById("formula-grid").innerHTML = (meta.boxCells || []).slice(0, 4).map((cell, i) => `<div class="formula-cell ${i === 0 ? "accent" : ""}">${escapeHtml(cell)}</div>`).join("");
+      document.getElementById("progress-dots").innerHTML = lines.map((_, i) => `<span class="p-dot ${i === idx ? "active" : ""}"></span>`).join("");
+      document.getElementById("focus-counter").textContent = `第 ${idx + 1} 句 · 共 ${lines.length} 句`;
+
+      const rows = document.querySelectorAll("#srt-list .srt-row");
+      rows.forEach((r, i) => r.classList.toggle("active", i === idx));
+      if ((changed || shouldScroll) && rows[idx]) rows[idx].scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function seekToTime(sec) {
+      state.currentTime = Math.max(0, sec);
+      if (state.videoMode === "yt" && ytPlayer && typeof ytPlayer.seekTo === "function") {
+        try { ytPlayer.seekTo(state.currentTime, true); } catch {}
+      }
+      updateSyncUI(true);
+    }
+
+    function togglePlay(forcePlay) {
+      const next = typeof forcePlay === "boolean" ? forcePlay : !state.isPlaying;
+      state.isPlaying = next;
+      document.getElementById("btn-play").textContent = next ? "⏸ 暫停" : "▶ 播放";
+      const eq = document.getElementById("sim-eq");
+      if (eq) eq.classList.toggle("playing", next);
+
+      if (state.videoMode === "yt" && ytPlayer) {
+        try {
+          if (next && typeof ytPlayer.playVideo === "function") ytPlayer.playVideo();
+          if (!next && typeof ytPlayer.pauseVideo === "function") ytPlayer.pauseVideo();
+        } catch {}
+        return;
+      }
+
+      clearInterval(simTimerId);
+      if (next) {
+        simTimerId = setInterval(() => {
+          const song = getSong();
+          state.currentTime += 0.1 * state.speed;
+          if (state.loopSection !== "none" && song.sections?.[state.loopSection]) {
+            const sec = song.sections[state.loopSection];
+            if (state.currentTime >= sec.end || state.currentTime < sec.start) state.currentTime = sec.start;
+          } else if (state.currentTime >= (song.duration || 36)) {
+            state.currentTime = 0;
+          }
+          updateSyncUI(false);
+        }, 100);
+      }
+    }
+
+    function selectSong(id) {
+      state.currentSongId = id;
+      state.currentTime = 0;
+      state.activeLineIdx = 0;
+      state.loopSection = "none";
+      document.querySelectorAll("#loop-group .side-pill").forEach(b => b.classList.remove("active"));
+      clearInterval(simTimerId);
+      state.isPlaying = false;
+      document.getElementById("btn-play").textContent = "▶ 播放";
+      renderSongGrid();
+      renderVideoBox();
+      renderSRTTimeline();
+      renderOverview();
+      updateSyncUI(true);
+    }
+
+    function normalizeSong(raw, fallbackId) {
+      const srt = String(raw?.srt || "");
+      const parsed = parseSRT(srt);
+      const dur = Number(raw?.duration) || (parsed.length ? Math.max(12, Math.ceil(parsed[parsed.length - 1].end)) : 36);
+      return {
+        id: raw?.id || fallbackId,
+        title: String(raw?.title || "未命名歌曲"),
+        category: ["atom", "chem", "optics", "force"].includes(raw?.category) ? raw.category : "chem",
+        unit: String(raw?.unit || "理化點歌機"),
+        metaNote: String(raw?.metaNote || `共 ${parsed.length} 句同步 SRT 歌詞`),
+        youtubeId: extractYoutubeId(raw?.youtubeId) || "dQw4w9WgXcQ",
+        gradient: String(raw?.gradient || "linear-gradient(135deg, #3B9B74 0%, #5DADE2 100%)"),
+        svgIcon: ["atom", "flask", "prism", "drop"].includes(raw?.svgIcon) ? raw.svgIcon : "atom",
+        duration: dur,
+        keywords: Array.isArray(raw?.keywords) ? raw.keywords : [],
+        sections: raw?.sections || {
+          verse: { label: "前奏+主歌", start: 0, end: Math.floor(dur / 3) },
+          chorus: { label: "副歌考點", start: Math.floor(dur / 3), end: Math.floor((dur * 2) / 3) },
+          bridge: { label: "橋段", start: Math.floor((dur * 2) / 3), end: dur }
+        },
+        lineMeta: Array.isArray(raw?.lineMeta) ? raw.lineMeta : [],
+        srt,
+        parsedSRT: parsed,
+        order: Number(raw?.order ?? 99),
+        updatedAt: Number(raw?.updatedAt || 0)
+      };
+    }
+
+    function renderAdminSongList() {
+      const listEl = document.getElementById("admin-song-list");
+      if (!isCloudLoaded) {
+        listEl.innerHTML = `<div style="font-size:12px;color:var(--text-muted);padding:8px;">雲端目前尚無歌曲（可點上方「📥 匯入範例歌單」或直接新增歌曲）</div>`;
+        return;
+      }
+      if (!SONGS_DATA.length) {
+        listEl.innerHTML = `<div style="font-size:12px;color:var(--text-muted);padding:8px;">雲端目前沒有歌曲</div>`;
+        return;
+      }
+      listEl.innerHTML = SONGS_DATA.map((s, idx) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:#fff;border:1px solid var(--border);border-radius:8px;font-size:12px;">
+          <div style="min-width:0;flex:1;">
+            <strong style="color:var(--text-main);">${escapeHtml(s.title)}</strong>
+            <span style="color:var(--text-muted);"> · ${escapeHtml(s.unit)} (${(s.parsedSRT || []).length}句)</span>
+          </div>
+          <div style="display:flex;gap:4px;flex-shrink:0;">
+            <button type="button" class="pill-btn" data-mv-up="${idx}" ${idx === 0 ? "disabled" : ""} style="padding:3px 6px;">⬆️</button>
+            <button type="button" class="pill-btn" data-mv-dn="${idx}" ${idx === SONGS_DATA.length - 1 ? "disabled" : ""} style="padding:3px 6px;">⬇️</button>
+            <button type="button" class="pill-btn" data-edit="${escapeHtml(s.id)}" style="padding:3px 7px;">✏️</button>
+            <button type="button" class="pill-btn" data-del="${escapeHtml(s.id)}" style="padding:3px 7px;color:#c0392b;">🗑️</button>
+          </div>
+        </div>`).join("");
+
+      listEl.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => fillAdminForm(SONGS_DATA.find(x => x.id === b.dataset.edit)));
+      listEl.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+        const s = SONGS_DATA.find(x => x.id === b.dataset.del);
+        if (!s || !confirm(`確定要刪除《${s.title}》嗎？`)) return;
+        if (!confirm(`再次確認刪除《${s.title}》？（無法復原）`)) return;
+        try {
+          await remove(ref(db, `scienceSongs/${s.id}`));
+          showToast(`已刪除《${s.title}》`);
+        } catch (err) {
+          showToast("刪除失敗：" + err.message);
+        }
+      });
+      listEl.querySelectorAll("[data-mv-up]").forEach(b => b.onclick = () => swapSongOrder(+b.dataset.mvUp, +b.dataset.mvUp - 1));
+      listEl.querySelectorAll("[data-mv-dn]").forEach(b => b.onclick = () => swapSongOrder(+b.dataset.mvDn, +b.dataset.mvDn + 1));
+    }
+
+    async function swapSongOrder(i, j) {
+      if (i < 0 || j < 0 || i >= SONGS_DATA.length || j >= SONGS_DATA.length) return;
+      const a = SONGS_DATA[i], b = SONGS_DATA[j];
+      const updates = {};
+      updates[`scienceSongs/${a.id}/order`] = j + 1;
+      updates[`scienceSongs/${b.id}/order`] = i + 1;
+      try {
+        await update(ref(db), updates);
+        showToast("已更新播放順序");
+      } catch (err) {
+        showToast("調整失敗：" + err.message);
+      }
+    }
+
+    function clearAdminForm() {
+      document.getElementById("admin-form-heading").textContent = "➕ 新增歌曲";
+      document.getElementById("admin-edit-id").value = "";
+      document.getElementById("admin-song-title").value = "";
+      document.getElementById("admin-song-cat").value = "chem";
+      document.getElementById("admin-song-unit").value = "";
+      document.getElementById("admin-yt-url").value = "";
+      document.getElementById("admin-keywords").value = "";
+      document.getElementById("admin-srt-text").value = "";
+      document.getElementById("admin-srt-status").textContent = "📄 點擊或拖曳選擇電腦中的 .srt 檔案（自動解析時間軸）";
+      ["sec-v-s", "sec-v-e", "sec-c-s", "sec-c-e", "sec-b-s", "sec-b-e"].forEach(id => document.getElementById(id).value = "");
+      state.uploadedSRTText = "";
+    }
+
+    function fillAdminForm(song) {
+      if (!song) return;
+      document.getElementById("admin-form-heading").textContent = `✏️ 編輯：《${song.title}》`;
+      document.getElementById("admin-edit-id").value = song.id;
+      document.getElementById("admin-song-title").value = song.title;
+      document.getElementById("admin-song-cat").value = song.category;
+      document.getElementById("admin-song-unit").value = song.unit;
+      document.getElementById("admin-yt-url").value = song.youtubeId;
+      document.getElementById("admin-gradient").value = song.gradient;
+      document.getElementById("admin-icon").value = song.svgIcon;
+      document.getElementById("admin-keywords").value = (song.keywords || []).join(", ");
+      document.getElementById("admin-srt-text").value = song.srt || "";
+      document.getElementById("admin-srt-status").textContent = `已載入 ${song.parsedSRT?.length || 0} 句歌詞（可上傳新 .srt 覆蓋）`;
+      document.getElementById("sec-v-s").value = song.sections?.verse?.start ?? "";
+      document.getElementById("sec-v-e").value = song.sections?.verse?.end ?? "";
+      document.getElementById("sec-c-s").value = song.sections?.chorus?.start ?? "";
+      document.getElementById("sec-c-e").value = song.sections?.chorus?.end ?? "";
+      document.getElementById("sec-b-s").value = song.sections?.bridge?.start ?? "";
+      document.getElementById("sec-b-e").value = song.sections?.bridge?.end ?? "";
+    }
+
+    function subscribeSongs() {
+      onValue(ref(db, "scienceSongs"), (snap) => {
+        if (snap.exists()) {
+          isCloudLoaded = true;
+          const val = snap.val() || {};
+          SONGS_DATA = Object.entries(val)
+            .map(([k, v]) => normalizeSong(v, k))
+            .sort((a, b) => (a.order - b.order) || (b.updatedAt - a.updatedAt));
+          if (!SONGS_DATA.find(s => s.id === state.currentSongId)) {
+            state.currentSongId = SONGS_DATA[0].id;
+          }
+        } else {
+          isCloudLoaded = false;
+          SONGS_DATA = DEFAULT_SONGS.map(s => ({ ...s, parsedSRT: parseSRT(s.srt) }));
+        }
+        renderSongGrid();
+        renderSRTTimeline();
+        renderOverview();
+        updateSyncUI(false);
+        renderAdminSongList();
+      }, (err) => {
+        console.warn("[scienceSongs] read fallback:", err.message);
+      });
+    }
+
+    function updateAdminAuthUI(user) {
+      currentTeacherUser = user;
+      const email = String(user?.email || "").toLowerCase();
+      const isTeacher = Boolean(user && !user.isAnonymous && email === TEACHER_ADMIN_EMAIL.toLowerCase());
+      const gate = document.getElementById("admin-auth-gate");
+      const body = document.getElementById("admin-panel-body");
+      const msg = document.getElementById("admin-auth-msg");
+      const outBtn = document.getElementById("btn-admin-google-logout");
+      if (isTeacher) {
+        gate.style.display = "none";
+        body.style.display = "flex";
+        document.getElementById("admin-user-label").textContent = `✅ 老師已登入：${user.email}`;
+        renderAdminSongList();
+      } else {
+        gate.style.display = "block";
+        body.style.display = "none";
+        if (user && !user.isAnonymous) {
+          msg.style.display = "block";
+          msg.textContent = `目前帳號（${user.email}）無管理權限，請改用 ${TEACHER_ADMIN_EMAIL} 登入`;
+          outBtn.style.display = "inline-flex";
+        } else {
+          msg.style.display = "none";
+          outBtn.style.display = "none";
+        }
+      }
+    }
+
+    // 初始化事件綁定
+    applyTheme(state.theme);
+    onAuthStateChanged(auth, updateAdminAuthUI);
+
+    document.getElementById("btn-theme-toggle").addEventListener("click", () => {
+      applyTheme(state.theme === "macaron" ? "ocean" : "macaron");
+      showToast(`已切換配色：${document.getElementById("theme-label").textContent}`);
+    });
+
+    document.querySelectorAll(".mode-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const mode = tab.dataset.mode;
+        state.mode = mode;
+        document.querySelectorAll(".mode-tab").forEach(t => t.classList.toggle("active", t === tab));
+        const isOverview = mode === "overview";
+        document.getElementById("stage-practice").style.display = isOverview ? "none" : "block";
+        document.getElementById("stage-overview").style.display = isOverview ? "block" : "none";
+        if (!isOverview) {
+          const isLyricsOnly = mode === "lyrics";
+          document.getElementById("video-col").style.display = isLyricsOnly ? "none" : "flex";
+          document.getElementById("upper-split").classList.toggle("lyrics-only", isLyricsOnly);
+        } else {
+          renderOverview();
+        }
+      });
+    });
+
+    document.getElementById("btn-vid-yt").addEventListener("click", () => {
+      state.videoMode = "yt";
+      clearInterval(simTimerId);
+      state.isPlaying = false;
+      document.getElementById("btn-play").textContent = "▶ 播放";
+      renderVideoBox();
+    });
+    document.getElementById("btn-vid-sim").addEventListener("click", () => {
+      state.videoMode = "sim";
+      togglePlay(false);
+      renderVideoBox();
+    });
+
+    document.querySelectorAll("#cat-group .side-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeCat = btn.dataset.cat;
+        document.querySelectorAll("#cat-group .side-pill").forEach(b => b.classList.toggle("active", b === btn));
+        renderSongGrid();
+      });
+    });
+
+    const speedSlider = document.getElementById("speed-slider");
+    const updateSpeed = (val) => {
+      state.speed = parseFloat(val);
+      speedSlider.value = state.speed;
+      document.getElementById("speed-label").textContent = `${state.speed.toFixed(2)}x`;
+      document.querySelectorAll("#speed-group .side-pill").forEach(b => {
+        b.classList.toggle("active", parseFloat(b.dataset.speed) === state.speed);
+      });
+      if (state.videoMode === "yt" && ytPlayer && typeof ytPlayer.setPlaybackRate === "function") {
+        try { ytPlayer.setPlaybackRate(state.speed); } catch {}
+      }
+    };
+    speedSlider.addEventListener("input", (e) => updateSpeed(e.target.value));
+    document.querySelectorAll("#speed-group .side-pill").forEach(btn => {
+      btn.addEventListener("click", () => updateSpeed(btn.dataset.speed));
+    });
+
+    document.querySelectorAll("#loop-group .side-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.loop;
+        state.loopSection = val;
+        document.querySelectorAll("#loop-group .side-pill").forEach(b => b.classList.remove("active"));
+        if (val !== "none") {
+          btn.classList.add("active");
+          const sec = getSong().sections?.[val];
+          if (sec) {
+            seekToTime(sec.start);
+            if (!state.isPlaying) togglePlay(true);
+          }
+        }
+        updateSyncUI(true);
+      });
+    });
+
+    document.getElementById("btn-play").addEventListener("click", () => togglePlay());
+    document.getElementById("seek-track").addEventListener("click", (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      seekToTime(ratio * (getSong().duration || 1));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    // 老師後台彈窗操作
+    const modal = document.getElementById("admin-modal");
+    const closeModal = () => modal.classList.remove("open");
+    document.getElementById("btn-open-admin").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("btn-close-admin").addEventListener("click", closeModal);
+    document.getElementById("btn-cancel-admin").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+
+    document.getElementById("btn-admin-google-login").addEventListener("click", async () => {
+      try { await signInWithPopup(auth, provider); } catch (e) { showToast("登入失敗：" + e.message); }
+    });
+    const doLogout = async () => { try { await signOut(auth); showToast("已登出老師帳號"); } catch {} };
+    document.getElementById("btn-admin-google-logout").addEventListener("click", doLogout);
+    document.getElementById("btn-admin-logout2").addEventListener("click", doLogout);
+    document.getElementById("btn-admin-new").addEventListener("click", clearAdminForm);
+
+    document.getElementById("btn-admin-seed").addEventListener("click", async () => {
+      if (!confirm("確定要將內建 5 首範例歌曲寫入 Firebase 雲端嗎？")) return;
+      try {
+        for (const s of DEFAULT_SONGS) {
+          await set(ref(db, `scienceSongs/${s.id}`), { ...s, updatedAt: Date.now() });
+        }
+        showToast("✅ 已成功匯入 5 首範例歌曲！");
+      } catch (err) {
+        showToast("匯入失敗：" + err.message);
+      }
+    });
+
+    // SRT 上傳與拖曳
+    function handleSrtFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.uploadedSRTText = String(reader.result || "");
+        document.getElementById("admin-srt-text").value = state.uploadedSRTText;
+        const parsed = parseSRT(state.uploadedSRTText);
+        document.getElementById("admin-srt-status").textContent = `✅ 已載入 ${file.name}（成功解析 ${parsed.length} 句時間軸歌詞）`;
+      };
+      reader.readAsText(file, "UTF-8");
+    }
+    document.getElementById("admin-srt-file").addEventListener("change", (e) => handleSrtFile(e.target.files[0]));
+    const dropzone = document.getElementById("admin-srt-dropzone");
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.style.opacity = "0.75"; });
+    dropzone.addEventListener("dragleave", () => { dropzone.style.opacity = "1"; });
+    dropzone.addEventListener("drop", (e) => { e.preventDefault(); dropzone.style.opacity = "1"; handleSrtFile(e.dataTransfer.files[0]); });
+
+    // 發布／儲存至 Firebase
+    document.getElementById("btn-publish-song").addEventListener("click", async () => {
+      if (!currentTeacherUser || String(currentTeacherUser.email || "").toLowerCase() !== TEACHER_ADMIN_EMAIL.toLowerCase()) {
+        return showToast("請先使用老師帳號登入");
+      }
+      const title = document.getElementById("admin-song-title").value.trim();
+      if (!title) return showToast("請輸入歌曲名稱");
+      const ytId = extractYoutubeId(document.getElementById("admin-yt-url").value);
+      if (!ytId) return showToast("請輸入有效的 YouTube 網址或 11 碼影片 ID");
+
+      const editId = document.getElementById("admin-edit-id").value.trim();
+      const songId = editId || ("song-" + Date.now());
+      const category = document.getElementById("admin-song-cat").value;
+      const unit = document.getElementById("admin-song-unit").value.trim() || "理化歌曲";
+      const gradient = document.getElementById("admin-gradient").value;
+      const svgIcon = document.getElementById("admin-icon").value;
+      const keywords = document.getElementById("admin-keywords").value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+      const srtText = document.getElementById("admin-srt-text").value.trim() || state.uploadedSRTText || "";
+      const parsed = parseSRT(srtText);
+      const dur = parsed.length ? Math.max(12, Math.ceil(parsed[parsed.length - 1].end)) : 60;
+
+      const numOr = (id, fallback) => {
+        const v = document.getElementById(id).value;
+        return v !== "" && !isNaN(Number(v)) ? Number(v) : fallback;
+      };
+      const sections = {
+        verse: { label: "前奏+主歌", start: numOr("sec-v-s", 0), end: numOr("sec-v-e", Math.floor(dur / 3)) },
+        chorus: { label: "副歌考點", start: numOr("sec-c-s", Math.floor(dur / 3)), end: numOr("sec-c-e", Math.floor((dur * 2) / 3)) },
+        bridge: { label: "橋段", start: numOr("sec-b-s", Math.floor((dur * 2) / 3)), end: numOr("sec-b-e", dur) }
+      };
+
+      const existing = SONGS_DATA.find(s => s.id === songId);
+      const record = {
+        id: songId,
+        title,
+        category,
+        unit,
+        metaNote: `${unit} · 共 ${parsed.length} 句 SRT 歌詞`,
+        youtubeId: ytId,
+        gradient,
+        svgIcon,
+        duration: dur,
+        keywords,
+        sections,
+        lineMeta: existing?.lineMeta || [],
+        srt: srtText,
+        order: existing?.order || (SONGS_DATA.length + 1),
+        updatedAt: Date.now()
+      };
+
+      try {
+        await set(ref(db, `scienceSongs/${songId}`), record);
+        showToast(`✅ 已儲存《${title}》至雲端！`);
+        clearAdminForm();
+        state.currentSongId = songId;
+      } catch (err) {
+        showToast("儲存失敗（請確認 Firebase 安全規則已發布）：" + err.message);
+      }
+    });
+
+    // 啟動初始渲染並即時訂閱雲端歌單
+    renderSongGrid();
+    renderVideoBox();
+    renderSRTTimeline();
+    renderOverview();
+    updateSyncUI(false);
+    subscribeSongs();
+  </script>
+</body>
+</html>
