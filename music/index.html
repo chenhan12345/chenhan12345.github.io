@@ -1248,7 +1248,7 @@
       <!-- 登入驗證區塊 -->
       <div id="admin-auth-gate" style="background:var(--bg-subtle);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center;">
         <p style="font-size:13px;color:var(--text-sub);margin-bottom:12px;">
-          請使用老師管理員帳號（<code>chartan12345@gmail.com</code>）登入後，即可直接上架新歌、上傳 <code>.srt</code> 字幕與調整順序，免重新編輯網頁！
+          請使用老師管理員帳號登入後，即可直接上架新歌、上傳 <code>.srt</code> 字幕與調整順序，免重新編輯網頁！
         </p>
         <div id="admin-auth-msg" style="font-size:12px;color:#c0392b;font-weight:700;margin-bottom:10px;display:none;"></div>
         <button id="btn-admin-google-login" class="btn-play-main" type="button">🔐 使用老師 Google 帳號登入</button>
@@ -2203,14 +2203,14 @@
       if (isTeacher) {
         gate.style.display = "none";
         body.style.display = "flex";
-        document.getElementById("admin-user-label").textContent = `✅ 老師已登入：${user.email}`;
+        document.getElementById("admin-user-label").textContent = "✅ 老師已登入（管理員權限）";
         renderAdminSongList();
       } else {
         gate.style.display = "block";
         body.style.display = "none";
         if (user && !user.isAnonymous) {
           msg.style.display = "block";
-          msg.textContent = `目前帳號（${user.email}）無管理權限，請改用 ${TEACHER_ADMIN_EMAIL} 登入`;
+          msg.textContent = "目前帳號無管理權限，請改用授權的老師管理員帳號登入";
           outBtn.style.display = "inline-flex";
         } else {
           msg.style.display = "none";
