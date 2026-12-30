@@ -1008,6 +1008,35 @@
         display: none;
       }
     }
+    .kw-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .kw-toggle-btn {
+      font-size: 11px; padding: 3px 9px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-alt, #f6f4ef); color: var(--text-muted); font-weight: 600;
+    }
+    .kw-toggle-btn:hover { border-color: var(--primary); color: var(--primary-dark, var(--primary)); }
+    .kw-chips {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 10px;
+      border: 1px solid var(--border); border-radius: 12px; background: #fff; min-height: 46px;
+    }
+    .kw-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      background: var(--primary-soft, #e6f6ef); color: var(--primary-dark, #1f7a55);
+      border: 1px solid rgba(79,185,142,0.35);
+    }
+    .kw-chip-del {
+      border: none; background: transparent; color: inherit; font-size: 14px; line-height: 1;
+      cursor: pointer; padding: 0 2px; opacity: 0.72;
+    }
+    .kw-chip-del:hover { opacity: 1; color: #c0392b; }
+    .kw-add-row { display: flex; gap: 8px; margin-top: 8px; }
+    .kw-add-row .form-input { flex: 1; min-width: 0; }
+    .kw-add-btn {
+      border: none; border-radius: 10px; padding: 0 14px; font-size: 13px; font-weight: 700;
+      background: var(--primary); color: #fff; cursor: pointer; white-space: nowrap;
+    }
+    .kw-add-btn:hover { filter: brightness(0.95); }
+    .kw-empty { font-size: 12px; color: var(--text-muted); padding: 2px 0; }
   </style>
 </head>
 <body data-theme="macaron">
@@ -1326,8 +1355,18 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="admin-keywords">自動螢光考點詞（逗號分隔）</label>
-            <input id="admin-keywords" class="form-input" type="text" placeholder="莫耳, 分子量, 亞佛加厥數" />
+            <div class="kw-head">
+              <label class="form-label" for="kw-quick-input" style="margin:0;">自動螢光考點詞（免往右拉，可點 × 刪除）</label>
+              <button type="button" id="kw-toggle-mode" class="kw-toggle-btn">切換批次文字編輯</button>
+            </div>
+            <div id="kw-chip-mode">
+              <div id="kw-chips" class="kw-chips"></div>
+              <div class="kw-add-row">
+                <input id="kw-quick-input" class="form-input" type="text" placeholder="輸入新考點詞（可用逗號一次貼上多個），按 Enter 新增" />
+                <button type="button" id="kw-add-btn" class="kw-add-btn">＋ 新增</button>
+              </div>
+            </div>
+            <textarea id="admin-keywords" class="form-input" rows="4" style="display:none;" placeholder="莫耳, 分子量, 亞佛加厥數（支援逗號或換行分隔）"></textarea>
           </div>
 
           <div class="form-group">
@@ -1901,7 +1940,8 @@
       clearInterval(simTimerId);
       state.isPlaying = false;
       document.getElementById("btn-play").textContent = "▶ 播放";
-      renderSongGrid();
+      renderKeywordChips();
+    renderSongGrid();
       renderVideoBox();
       renderSRTTimeline();
       renderOverview();
@@ -1990,14 +2030,92 @@
       }
     }
 
+    function parseKeywordList(raw) {
+      const seen = new Set();
+      return String(raw || "")
+        .split(/[,，\n]/)
+        .map(s => s.trim())
+        .filter(s => {
+          if (!s || seen.has(s)) return false;
+          seen.add(s);
+          return true;
+        });
+    }
+
+    function renderKeywordChips() {
+      const wrap = document.getElementById("kw-chips");
+      const textarea = document.getElementById("admin-keywords");
+      if (!wrap || !textarea) return;
+      const list = parseKeywordList(textarea.value);
+      if (!list.length) {
+        wrap.innerHTML = `<span class="kw-empty">尚未設定考點詞，請在下方輸入並按 Enter 新增</span>`;
+        return;
+      }
+      wrap.innerHTML = list.map((kw, i) => `
+        <span class="kw-chip">${escapeHtml(kw)}<button type="button" class="kw-chip-del" data-idx="${i}" title="移除「${escapeHtml(kw)}」">×</button></span>
+      `).join("");
+      wrap.querySelectorAll(".kw-chip-del").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.idx);
+          const cur = parseKeywordList(textarea.value);
+          cur.splice(idx, 1);
+          textarea.value = cur.join(", ");
+          renderKeywordChips();
+        });
+      });
+    }
+
+    function addKeywordsFromQuickInput() {
+      const input = document.getElementById("kw-quick-input");
+      const textarea = document.getElementById("admin-keywords");
+      if (!input || !textarea) return;
+      const incoming = parseKeywordList(input.value);
+      if (!incoming.length) return;
+      const merged = parseKeywordList([textarea.value, ...incoming].join(", "));
+      textarea.value = merged.join(", ");
+      input.value = "";
+      renderKeywordChips();
+      input.focus();
+    }
+
+    document.getElementById("kw-add-btn")?.addEventListener("click", addKeywordsFromQuickInput);
+    document.getElementById("kw-quick-input")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addKeywordsFromQuickInput();
+      }
+    });
+    document.getElementById("kw-toggle-mode")?.addEventListener("click", () => {
+      const chipMode = document.getElementById("kw-chip-mode");
+      const textarea = document.getElementById("admin-keywords");
+      const btn = document.getElementById("kw-toggle-mode");
+      const showingBulk = textarea.style.display !== "none";
+      if (showingBulk) {
+        textarea.value = parseKeywordList(textarea.value).join(", ");
+        textarea.style.display = "none";
+        chipMode.style.display = "block";
+        btn.textContent = "切換批次文字編輯";
+        renderKeywordChips();
+      } else {
+        textarea.style.display = "block";
+        chipMode.style.display = "none";
+        btn.textContent = "切換標籤膠囊模式";
+        textarea.focus();
+      }
+    });
+    document.getElementById("admin-keywords")?.addEventListener("input", renderKeywordChips);
+
     function clearAdminForm() {
       document.getElementById("admin-form-heading").textContent = "➕ 新增歌曲";
       document.getElementById("admin-edit-id").value = "";
       document.getElementById("admin-song-title").value = "";
-      document.getElementById("admin-song-cat").value = "chem";
+      document.getElementById("admin-song-cat").value = "g8a-ch4";
       document.getElementById("admin-song-unit").value = "";
       document.getElementById("admin-yt-url").value = "";
       document.getElementById("admin-keywords").value = "";
+      const qi = document.getElementById("kw-quick-input");
+      if (qi) qi.value = "";
+      renderKeywordChips();
       document.getElementById("admin-srt-text").value = "";
       document.getElementById("admin-srt-status").textContent = "📄 點擊或拖曳選擇電腦中的 .srt 檔案（自動解析時間軸）";
       ["sec-v-s", "sec-v-e", "sec-c-s", "sec-c-e", "sec-b-s", "sec-b-e"].forEach(id => document.getElementById(id).value = "");
@@ -2016,6 +2134,7 @@
       document.getElementById("admin-gradient").value = song.gradient;
       document.getElementById("admin-icon").value = song.svgIcon;
       document.getElementById("admin-keywords").value = (song.keywords || []).join(", ");
+      renderKeywordChips();
       document.getElementById("admin-srt-text").value = song.srt || "";
       document.getElementById("admin-srt-status").textContent = `已載入 ${song.parsedSRT?.length || 0} 句歌詞（可上傳新 .srt 覆蓋）`;
       document.getElementById("sec-v-s").value = song.sections?.verse?.start ?? "";
@@ -2047,7 +2166,8 @@
           state.currentSongId = "";
         }
         const nextYoutubeId = getSong()?.youtubeId || "";
-        renderSongGrid();
+        renderKeywordChips();
+    renderSongGrid();
         renderSRTTimeline();
         renderOverview();
         updateSyncUI(false);
@@ -2058,7 +2178,8 @@
       }, (err) => {
         console.warn("[scienceSongs] read error:", err.message);
         hasReceivedCloudSnapshot = true;
-        renderSongGrid();
+        renderKeywordChips();
+    renderSongGrid();
         renderVideoBox();
         renderSRTTimeline();
         renderOverview();
@@ -2138,7 +2259,8 @@
       btn.addEventListener("click", () => {
         state.activeCat = btn.dataset.cat;
         document.querySelectorAll("#cat-group .side-pill").forEach(b => b.classList.toggle("active", b === btn));
-        renderSongGrid();
+        renderKeywordChips();
+    renderSongGrid();
       });
     });
 
@@ -2252,7 +2374,7 @@
       const unit = document.getElementById("admin-song-unit").value.trim() || "理化歌曲";
       const gradient = document.getElementById("admin-gradient").value;
       const svgIcon = document.getElementById("admin-icon").value;
-      const keywords = document.getElementById("admin-keywords").value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+      const keywords = parseKeywordList(document.getElementById("admin-keywords").value);
       const srtText = document.getElementById("admin-srt-text").value.trim() || state.uploadedSRTText || "";
       const parsed = parseSRT(srtText);
       const dur = parsed.length ? Math.max(12, Math.ceil(parsed[parsed.length - 1].end)) : 60;
@@ -2297,6 +2419,7 @@
     });
 
     // 啟動初始渲染並即時訂閱雲端歌單
+    renderKeywordChips();
     renderSongGrid();
     renderVideoBox();
     renderSRTTimeline();
