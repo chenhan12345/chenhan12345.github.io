@@ -1502,7 +1502,8 @@
       }
     ];
 
-    let SONGS_DATA = DEFAULT_SONGS.map(s => ({ ...s, parsedSRT: parseSRT(s.srt) }));
+    let SONGS_DATA = [];
+    let hasReceivedCloudSnapshot = false;
 
     const NANI_CHAPTERS = {
       "g8a-ch1": { unit: "國二上｜Ch1 基本測量", icon: "balance", grad: "linear-gradient(135deg, #2E86C1 0%, #4FB98E 100%)" },
@@ -1563,7 +1564,7 @@
       videoMode: "yt",
       autoFollowLyrics: true,
       activeCat: "all",
-      currentSongId: SONGS_DATA[0].id,
+      currentSongId: "",
       isPlaying: false,
       currentTime: 0,
       speed: 1,
@@ -1624,7 +1625,7 @@
     }
 
     function getSong() {
-      return SONGS_DATA.find(s => s.id === state.currentSongId) || SONGS_DATA[0];
+      return SONGS_DATA.find(s => s.id === state.currentSongId) || SONGS_DATA[0] || null;
     }
 
     function fmtTime(sec) {
@@ -1666,15 +1667,16 @@
 
     function renderSongGrid() {
       const filtered = SONGS_DATA.filter(s => matchesGradeFilter(s, state.activeCat));
-      document.getElementById("song-count-badge").textContent = `共 ${filtered.length} 首`;
+      document.getElementById("song-count-badge").textContent = hasReceivedCloudSnapshot ? `共 ${filtered.length} 首` : "載入中…";
       const grid = document.getElementById("song-grid");
+      const emptyMsg = hasReceivedCloudSnapshot ? "此分類目前尚無歌曲" : "⏳ 正在同步雲端歌單…";
       grid.innerHTML = filtered.length ? filtered.map(s => `
         <button type="button" class="song-thumb ${s.id === state.currentSongId ? "active" : ""}"
           data-id="${escapeHtml(s.id)}" style="background:${escapeHtml(s.gradient || "linear-gradient(135deg,#3B9B74,#5DADE2)")};">
           <div class="song-thumb-icon">${getThumbSVG(s.svgIcon)}</div>
           <div class="song-thumb-title">${escapeHtml(s.title)}</div>
         </button>
-      `).join("") : `<div style="grid-column:1/-1;font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">此分類目前尚無歌曲</div>`;
+      `).join("") : `<div style="grid-column:1/-1;font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">${emptyMsg}</div>`;
       grid.querySelectorAll(".song-thumb").forEach(btn => {
         btn.addEventListener("click", () => selectSong(btn.dataset.id));
       });
@@ -1685,8 +1687,18 @@
       const song = getSong();
       const box = document.getElementById("video-frame");
       const hintEl = document.getElementById("video-hint");
-      hintEl.innerHTML = `<a href="https://www.youtube.com/watch?v=${escapeHtml(song.youtubeId)}" target="_blank" rel="noopener noreferrer" style="color:var(--text-muted);text-decoration:underline;">另開 YouTube 觀看 ↗</a>`;
       destroyYtPlayer();
+      if (!song) {
+        hintEl.textContent = "";
+        box.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;padding:16px;text-align:center;">${hasReceivedCloudSnapshot ? "🎵 雲端歌單目前為空，老師可登入後台新增歌曲" : "⏳ 正在載入雲端歌曲與 YouTube MV…"}</div>`;
+        return;
+      }
+      if (!song.youtubeId) {
+        hintEl.textContent = "";
+        box.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;padding:16px;text-align:center;">尚未設定此歌曲的 YouTube 網址或 ID</div>`;
+        return;
+      }
+      hintEl.innerHTML = `<a href="https://www.youtube.com/watch?v=${escapeHtml(song.youtubeId)}" target="_blank" rel="noopener noreferrer" style="color:var(--text-muted);text-decoration:underline;">另開 YouTube 觀看 ↗</a>`;
       box.innerHTML = `<div id="yt-player-host" style="width:100%;height:100%;"></div>`;
       try {
         await loadYouTubeAPI();
@@ -1723,6 +1735,10 @@
     function renderSRTTimeline() {
       const song = getSong();
       const list = document.getElementById("srt-list");
+      if (!song) {
+        list.innerHTML = `<div style="padding:14px;font-size:13px;color:var(--text-muted);text-align:center;">${hasReceivedCloudSnapshot ? "目前尚無歌曲" : "⏳ 正在載入雲端歌詞…"}</div>`;
+        return;
+      }
       const lines = song.parsedSRT || [];
       if (!lines.length) {
         list.innerHTML = `<div style="padding:14px;font-size:13px;color:var(--text-muted);text-align:center;">這首歌尚未加入 SRT 歌詞字幕</div>`;
@@ -1750,6 +1766,11 @@
 
     function renderOverview() {
       const song = getSong();
+      if (!song) {
+        document.getElementById("overview-title").textContent = hasReceivedCloudSnapshot ? "📚 尚無歌曲" : "📚 正在載入考點總覽…";
+        document.getElementById("overview-grid").innerHTML = "";
+        return;
+      }
       document.getElementById("overview-title").textContent = `📚 《${song.title}》理化考點總覽`;
       const lines = song.parsedSRT || [];
       document.getElementById("overview-grid").innerHTML = lines.map((line, idx) => {
@@ -1765,6 +1786,17 @@
 
     function updateSyncUI(shouldScroll = false) {
       const song = getSong();
+      if (!song) {
+        document.getElementById("time-display").textContent = "0:00 / 0:00";
+        document.getElementById("seek-fill").style.width = "0%";
+        document.getElementById("seek-loop-range").style.display = "none";
+        document.getElementById("loop-status-badge").textContent = "";
+        document.getElementById("focus-concept").textContent = hasReceivedCloudSnapshot ? "尚無歌曲" : "載入中…";
+        document.getElementById("focus-next").textContent = "";
+        document.getElementById("focus-lyric").textContent = hasReceivedCloudSnapshot ? "請老師登入後台新增歌曲" : "⏳ 正在同步雲端歌單與 MV…";
+        document.getElementById("focus-counter").textContent = "0 句";
+        return;
+      }
       const lines = song.parsedSRT || [];
       const dur = Math.max(1, Number(song.duration) || 1);
       document.getElementById("time-display").textContent = `${fmtTime(state.currentTime)} / ${fmtTime(dur)}`;
@@ -1886,7 +1918,7 @@
         category: String(raw?.category || "g8a-ch4"),
         unit: String(raw?.unit || "理化點歌機"),
         metaNote: String(raw?.metaNote || `共 ${parsed.length} 句同步 SRT 歌詞`),
-        youtubeId: extractYoutubeId(raw?.youtubeId) || "dQw4w9WgXcQ",
+        youtubeId: extractYoutubeId(raw?.youtubeId) || "",
         gradient: String(raw?.gradient || "linear-gradient(135deg, #3B9B74 0%, #5DADE2 100%)"),
         svgIcon: String(raw?.svgIcon || "atom"),
         duration: dur,
@@ -1996,6 +2028,10 @@
 
     function subscribeSongs() {
       onValue(ref(db, "scienceSongs"), (snap) => {
+        const prevSongId = state.currentSongId;
+        const prevYoutubeId = getSong()?.youtubeId || "";
+        const wasLoaded = hasReceivedCloudSnapshot;
+        hasReceivedCloudSnapshot = true;
         if (snap.exists()) {
           isCloudLoaded = true;
           const val = snap.val() || {};
@@ -2003,19 +2039,30 @@
             .map(([k, v]) => normalizeSong(v, k))
             .sort((a, b) => (a.order - b.order) || (b.updatedAt - a.updatedAt));
           if (!SONGS_DATA.find(s => s.id === state.currentSongId)) {
-            state.currentSongId = SONGS_DATA[0].id;
+            state.currentSongId = SONGS_DATA[0]?.id || "";
           }
         } else {
           isCloudLoaded = false;
-          SONGS_DATA = DEFAULT_SONGS.map(s => ({ ...s, parsedSRT: parseSRT(s.srt) }));
+          SONGS_DATA = [];
+          state.currentSongId = "";
         }
+        const nextYoutubeId = getSong()?.youtubeId || "";
         renderSongGrid();
         renderSRTTimeline();
         renderOverview();
         updateSyncUI(false);
         renderAdminSongList();
+        if (!wasLoaded || prevSongId !== state.currentSongId || prevYoutubeId !== nextYoutubeId) {
+          renderVideoBox();
+        }
       }, (err) => {
-        console.warn("[scienceSongs] read fallback:", err.message);
+        console.warn("[scienceSongs] read error:", err.message);
+        hasReceivedCloudSnapshot = true;
+        renderSongGrid();
+        renderVideoBox();
+        renderSRTTimeline();
+        renderOverview();
+        updateSyncUI(false);
       });
     }
 
