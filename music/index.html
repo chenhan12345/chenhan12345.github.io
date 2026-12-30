@@ -1072,17 +1072,17 @@
 
       <div class="side-divider"></div>
 
-      <!-- ② 單元分類 -->
+      <!-- ② 單元分類（依南一版學期篩選） -->
       <div>
         <div class="side-section-head">
-          <span class="side-label">② 單元分類</span>
+          <span class="side-label">② 單元分類（南一版）</span>
         </div>
         <div id="cat-group" class="pill-group">
           <button class="side-pill active" data-cat="all" type="button">全部</button>
-          <button class="side-pill" data-cat="atom" type="button">原子元素</button>
-          <button class="side-pill" data-cat="chem" type="button">化學反應</button>
-          <button class="side-pill" data-cat="optics" type="button">光與波動</button>
-          <button class="side-pill" data-cat="force" type="button">力與電學</button>
+          <button class="side-pill" data-cat="g8a" type="button">國二上</button>
+          <button class="side-pill" data-cat="g8b" type="button">國二下</button>
+          <button class="side-pill" data-cat="g9a" type="button">國三上</button>
+          <button class="side-pill" data-cat="g9b" type="button">國三下</button>
         </div>
       </div>
 
@@ -1126,13 +1126,10 @@
         <!-- 上方雙欄面板 -->
         <section class="panel" style="margin-bottom:16px;">
           <div id="upper-split" class="upper-split">
-            <!-- 左 55%：16:9 播放器 -->
+            <!-- 左 55%：16:9 YouTube 播放器 -->
             <div id="video-col" class="video-col">
               <div class="video-toolbar">
-                <div class="mini-switch">
-                  <button id="btn-vid-yt" class="active" type="button">YouTube 播放</button>
-                  <button id="btn-vid-sim" type="button">模擬同步試播</button>
-                </div>
+                <span style="font-size:12px;font-weight:700;color:var(--primary-dark);">▶ YouTube MV 同步播放</span>
                 <span style="font-size:11px;color:var(--text-muted);" id="video-hint">載入中...</span>
               </div>
 
@@ -1184,9 +1181,12 @@
               <span>🎼 同步 SRT 歌詞時間軸</span>
               <span id="loop-status-badge" style="font-size:11.5px;color:var(--primary);font-weight:700;"></span>
             </div>
-            <span style="font-size:11.5px;color:var(--text-muted);">點擊任一句立即跳轉</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button id="btn-auto-scroll" class="side-pill active" type="button" style="font-size:11px;padding:3px 8px;">📌 歌詞內部跟隨：開</button>
+              <span style="font-size:11.5px;color:var(--text-muted);">點擊任一句跳轉</span>
+            </div>
           </div>
-          <div id="srt-list" class="srt-list"></div>
+          <div id="srt-list" class="srt-list" style="max-height:360px;overflow-y:auto;position:relative;padding-right:4px;"></div>
         </section>
       </div>
 
@@ -1249,12 +1249,34 @@
               <input id="admin-song-title" class="form-input" type="text" placeholder="例如：莫耳數之歌" />
             </div>
             <div class="form-group">
-              <label class="form-label" for="admin-song-cat">單元分類</label>
+              <label class="form-label" for="admin-song-cat">南一版章節分類（選後自動帶入圖示與說明）</label>
               <select id="admin-song-cat" class="form-input">
-                <option value="atom">原子元素</option>
-                <option value="chem">化學反應</option>
-                <option value="optics">光與波動</option>
-                <option value="force">力與電學</option>
+                <optgroup label="📘 國二上（八上）">
+                  <option value="g8a-ch1">8上 Ch1 基本測量</option>
+                  <option value="g8a-ch2">8上 Ch2 認識物質的世界</option>
+                  <option value="g8a-ch3">8上 Ch3 波動與聲音的世界</option>
+                  <option value="g8a-ch4">8上 Ch4 光與色的世界</option>
+                  <option value="g8a-ch5">8上 Ch5 冷暖天地（熱）</option>
+                  <option value="g8a-ch6">8上 Ch6 純物質的奧秘（元素/原子）</option>
+                </optgroup>
+                <optgroup label="📙 國二下（八下）">
+                  <option value="g8b-ch1">8下 Ch1 化學反應與計量</option>
+                  <option value="g8b-ch2">8下 Ch2 氧化還原反應</option>
+                  <option value="g8b-ch3">8下 Ch3 電解質與酸鹼鹽</option>
+                  <option value="g8b-ch4">8下 Ch4 反應速率與平衡</option>
+                  <option value="g8b-ch5">8下 Ch5 有機化合物</option>
+                  <option value="g8b-ch6">8下 Ch6 力與壓力</option>
+                </optgroup>
+                <optgroup label="📗 國三上（九上）">
+                  <option value="g9a-ch1">9上 Ch1 直線運動</option>
+                  <option value="g9a-ch2">9上 Ch2 力與運動（牛頓）</option>
+                  <option value="g9a-ch3">9上 Ch3 功與機械應用</option>
+                  <option value="g9a-ch4">9上 Ch4 電流與歐姆定律</option>
+                </optgroup>
+                <optgroup label="📕 國三下（九下）">
+                  <option value="g9b-ch1">9下 Ch1 電流熱效應與化學</option>
+                  <option value="g9b-ch2">9下 Ch2 電與磁</option>
+                </optgroup>
               </select>
             </div>
           </div>
@@ -1262,7 +1284,7 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
             <div class="form-group">
               <label class="form-label" for="admin-song-unit">副標單元說明</label>
-              <input id="admin-song-unit" class="form-input" type="text" placeholder="例如：國二下｜化學計量" />
+              <input id="admin-song-unit" class="form-input" type="text" placeholder="例如：國二上｜Ch4 光與色的世界" />
             </div>
             <div class="form-group">
               <label class="form-label" for="admin-yt-url">YouTube 網址或 11 碼 ID</label>
@@ -1279,15 +1301,26 @@
                 <option value="linear-gradient(135deg, #2E86C1 0%, #4FB98E 100%)">晴空翡翠</option>
                 <option value="linear-gradient(135deg, #8E44AD 0%, #F59EC0 100%)">薰衣草粉</option>
                 <option value="linear-gradient(135deg, #1E5AA8 0%, #E6A82E 100%)">海藍銀杏</option>
+                <option value="linear-gradient(135deg, #D35400 0%, #F39C12 100%)">烈焰暖橘</option>
+                <option value="linear-gradient(135deg, #2C3E50 0%, #4CA1AF 100%)">深海電青</option>
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label" for="admin-icon">SVG 圖示</label>
+              <label class="form-label" for="admin-icon">SVG 章節專屬圖示（13 款）</label>
               <select id="admin-icon" class="form-input">
-                <option value="atom">⚛️ 原子 (atom)</option>
-                <option value="flask">🧪 燒瓶 (flask)</option>
-                <option value="prism">🔺 稜鏡 (prism)</option>
-                <option value="drop">💧 水滴 (drop)</option>
+                <option value="balance">⚖️ 基本測量／天平 (balance)</option>
+                <option value="flask">🧪 化學反應／燒瓶 (flask)</option>
+                <option value="wave">〰️ 波動與聲音 (wave)</option>
+                <option value="prism">🔺 光學與稜鏡 (prism)</option>
+                <option value="thermo">🌡️ 溫度與熱 (thermo)</option>
+                <option value="atom">⚛️ 原子與元素 (atom)</option>
+                <option value="flame">🔥 氧化還原 (flame)</option>
+                <option value="drop">💧 電解質與酸鹼 (drop)</option>
+                <option value="molecule">🧬 有機化合物 (molecule)</option>
+                <option value="rocket">🚀 直線／力與運動 (rocket)</option>
+                <option value="gear">⚙️ 功與簡單機械 (gear)</option>
+                <option value="bolt">⚡ 電流與歐姆定律 (bolt)</option>
+                <option value="magnet">🧲 電與磁 (magnet)</option>
               </select>
             </div>
           </div>
@@ -1471,12 +1504,54 @@
 
     let SONGS_DATA = DEFAULT_SONGS.map(s => ({ ...s, parsedSRT: parseSRT(s.srt) }));
 
+    const NANI_CHAPTERS = {
+      "g8a-ch1": { unit: "國二上｜Ch1 基本測量", icon: "balance", grad: "linear-gradient(135deg, #2E86C1 0%, #4FB98E 100%)" },
+      "g8a-ch2": { unit: "國二上｜Ch2 認識物質的世界", icon: "flask", grad: "linear-gradient(135deg, #3B9B74 0%, #5DADE2 100%)" },
+      "g8a-ch3": { unit: "國二上｜Ch3 波動與聲音的世界", icon: "wave", grad: "linear-gradient(135deg, #1E5AA8 0%, #4FB98E 100%)" },
+      "g8a-ch4": { unit: "國二上｜Ch4 光與色的世界", icon: "prism", grad: "linear-gradient(135deg, #2E86C1 0%, #4FB98E 100%)" },
+      "g8a-ch5": { unit: "國二上｜Ch5 冷暖天地（熱）", icon: "thermo", grad: "linear-gradient(135deg, #D35400 0%, #F39C12 100%)" },
+      "g8a-ch6": { unit: "國二上｜Ch6 純物質的奧秘", icon: "atom", grad: "linear-gradient(135deg, #3B9B74 0%, #5DADE2 100%)" },
+      "g8b-ch1": { unit: "國二下｜Ch1 化學反應與計量", icon: "flask", grad: "linear-gradient(135deg, #E66B9C 0%, #F5B041 100%)" },
+      "g8b-ch2": { unit: "國二下｜Ch2 氧化還原反應", icon: "flame", grad: "linear-gradient(135deg, #D35400 0%, #F39C12 100%)" },
+      "g8b-ch3": { unit: "國二下｜Ch3 電解質與酸鹼鹽", icon: "drop", grad: "linear-gradient(135deg, #8E44AD 0%, #F59EC0 100%)" },
+      "g8b-ch4": { unit: "國二下｜Ch4 反應速率與平衡", icon: "flask", grad: "linear-gradient(135deg, #E66B9C 0%, #F5B041 100%)" },
+      "g8b-ch5": { unit: "國二下｜Ch5 有機化合物", icon: "molecule", grad: "linear-gradient(135deg, #8E44AD 0%, #F59EC0 100%)" },
+      "g8b-ch6": { unit: "國二下｜Ch6 力與壓力", icon: "balance", grad: "linear-gradient(135deg, #2C3E50 0%, #4CA1AF 100%)" },
+      "g9a-ch1": { unit: "國三上｜Ch1 直線運動", icon: "rocket", grad: "linear-gradient(135deg, #1E5AA8 0%, #E6A82E 100%)" },
+      "g9a-ch2": { unit: "國三上｜Ch2 力與運動", icon: "rocket", grad: "linear-gradient(135deg, #2C3E50 0%, #4CA1AF 100%)" },
+      "g9a-ch3": { unit: "國三上｜Ch3 功與機械應用", icon: "gear", grad: "linear-gradient(135deg, #2C3E50 0%, #4CA1AF 100%)" },
+      "g9a-ch4": { unit: "國三上｜Ch4 電流與歐姆定律", icon: "bolt", grad: "linear-gradient(135deg, #1E5AA8 0%, #E6A82E 100%)" },
+      "g9b-ch1": { unit: "國三下｜Ch1 電流熱效應與化學", icon: "bolt", grad: "linear-gradient(135deg, #D35400 0%, #F39C12 100%)" },
+      "g9b-ch2": { unit: "國三下｜Ch2 電與磁", icon: "magnet", grad: "linear-gradient(135deg, #2C3E50 0%, #4CA1AF 100%)" }
+    };
+
+    function matchesGradeFilter(song, filter) {
+      if (filter === "all") return true;
+      const c = String(song?.category || "");
+      const u = String(song?.unit || "");
+      if (c.startsWith(filter)) return true;
+      if (filter === "g8a" && (u.includes("二上") || u.includes("八上") || u.includes("國上二") || c === "optics" || c === "atom")) return true;
+      if (filter === "g8b" && (u.includes("二下") || u.includes("八下") || c === "chem")) return true;
+      if (filter === "g9a" && (u.includes("三上") || u.includes("九上") || c === "force")) return true;
+      if (filter === "g9b" && (u.includes("三下") || u.includes("九下"))) return true;
+      return false;
+    }
+
     function getThumbSVG(type) {
       const map = {
         atom: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><ellipse cx="16" cy="16" rx="12" ry="4.5" stroke="#fff" stroke-width="1.8" transform="rotate(30 16 16)"/><ellipse cx="16" cy="16" rx="12" ry="4.5" stroke="#fff" stroke-width="1.8" transform="rotate(-30 16 16)"/><circle cx="16" cy="16" r="2.8" fill="#fff"/></svg>`,
-        flask: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M12 6h8M14 6v7L8 24a2 2 0 0 0 1.7 3h12.6A2 2 0 0 0 24 24l-6-11V6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`,
-        prism: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><polygon points="16,6 27,25 5,25" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><line x1="2" y1="18" x2="11" y2="16" stroke="#fff" stroke-width="1.8"/></svg>`,
-        drop: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M16 5C16 5 8 14.5 8 20a8 8 0 0 0 16 0c0-5.5-8-15-8-15z" stroke="#fff" stroke-width="2"/></svg>`
+        flask: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M12 6h8M14 6v7L8 24a2 2 0 0 0 1.7 3h12.6A2 2 0 0 0 24 24l-6-11V6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M10.5 20h11" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 2"/></svg>`,
+        wave: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M3 16c3-7 6-7 9 0s6 7 9 0 5-7 8 0" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+        prism: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><polygon points="16,6 27,25 5,25" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><line x1="2" y1="18" x2="11" y2="16" stroke="#fff" stroke-width="1.8"/><line x1="21" y1="16" x2="30" y2="13" stroke="#fff" stroke-width="1.5"/><line x1="22" y1="18" x2="30" y2="18" stroke="#fff" stroke-width="1.5" opacity=".75"/></svg>`,
+        thermo: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M13 7a3 3 0 0 1 6 0v12a5 5 0 1 1-6 0V7z" stroke="#fff" stroke-width="2"/><circle cx="16" cy="23" r="2.5" fill="#fff"/><line x1="16" y1="12" x2="16" y2="21" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`,
+        balance: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M16 6v20M10 26h12M6 12h20" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M8 12l-3 7h6l-3-7zm16 0l-3 7h6l-3-7z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+        drop: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M16 5C16 5 8 14.5 8 20a8 8 0 0 0 16 0c0-5.5-8-15-8-15z" stroke="#fff" stroke-width="2"/><path d="M12.5 21a3.5 3.5 0 0 0 3.5 3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+        flame: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M17 5c1 5-5 7-5 13a6 6 0 0 0 12 0c0-4-2-6-4-9-.5 2-2 3-3 3 0-3 1-5 0-7z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`,
+        molecule: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="9" r="3.5" stroke="#fff" stroke-width="1.8"/><circle cx="9" cy="22" r="3.5" stroke="#fff" stroke-width="1.8"/><circle cx="23" cy="22" r="3.5" stroke="#fff" stroke-width="1.8"/><path d="M14 12l-3.5 7M18 12l3.5 7" stroke="#fff" stroke-width="1.8"/></svg>`,
+        rocket: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M16 5c4 4 5 10 5 15H11c0-5 1-11 5-15z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="13" r="2" fill="#fff"/><path d="M11 17l-4 4h4m10-4l4 4h-4M14 23l2 4 2-4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+        gear: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="5" stroke="#fff" stroke-width="2"/><circle cx="16" cy="16" r="9.5" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 3.5"/></svg>`,
+        bolt: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M18 4L8 18h7l-1 10 10-14h-7l1-10z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`,
+        magnet: `<svg width="24" height="24" viewBox="0 0 32 32" fill="none"><path d="M9 8v9a7 7 0 0 0 14 0V8M9 12h4m6 0h4" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>`
       };
       return map[type] || map.atom;
     }
@@ -1486,6 +1561,7 @@
       theme: localStorage.getItem(THEME_KEY) === "ocean" ? "ocean" : "macaron",
       mode: "mv",
       videoMode: "yt",
+      autoFollowLyrics: true,
       activeCat: "all",
       currentSongId: SONGS_DATA[0].id,
       isPlaying: false,
@@ -1589,9 +1665,7 @@
     }
 
     function renderSongGrid() {
-      const filtered = state.activeCat === "all"
-        ? SONGS_DATA
-        : SONGS_DATA.filter(s => s.category === state.activeCat);
+      const filtered = SONGS_DATA.filter(s => matchesGradeFilter(s, state.activeCat));
       document.getElementById("song-count-badge").textContent = `共 ${filtered.length} 首`;
       const grid = document.getElementById("song-grid");
       grid.innerHTML = filtered.length ? filtered.map(s => `
@@ -1610,56 +1684,39 @@
     async function renderVideoBox() {
       const song = getSong();
       const box = document.getElementById("video-frame");
-      document.getElementById("btn-vid-sim").classList.toggle("active", state.videoMode === "sim");
-      document.getElementById("btn-vid-yt").classList.toggle("active", state.videoMode === "yt");
       const hintEl = document.getElementById("video-hint");
-
-      if (state.videoMode === "yt") {
-        hintEl.innerHTML = `<a href="https://www.youtube.com/watch?v=${escapeHtml(song.youtubeId)}" target="_blank" rel="noopener noreferrer" style="color:var(--text-muted);text-decoration:underline;">另開 YouTube 觀看 ↗</a>`;
-        destroyYtPlayer();
-        box.innerHTML = `<div id="yt-player-host" style="width:100%;height:100%;"></div>`;
-        try {
-          await loadYouTubeAPI();
-          ytPlayer = new YT.Player("yt-player-host", {
-            videoId: song.youtubeId,
-            playerVars: { rel: 0, enablejsapi: 1, modestbranding: 1, origin: window.location.origin },
-            events: {
-              onReady: (e) => {
-                const iframe = e.target.getIframe?.();
-                if (iframe) {
-                  iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-                  iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
-                  iframe.setAttribute("allowfullscreen", "");
-                }
-                try { e.target.setPlaybackRate(state.speed); } catch {}
-                const ytDur = Number(e.target.getDuration?.() || 0);
-                if (ytDur > 0) song.duration = Math.ceil(ytDur);
-                updateSyncUI(false);
-                startYtSyncLoop();
-              },
-              onStateChange: (e) => {
-                const playing = e.data === YT.PlayerState.PLAYING;
-                state.isPlaying = playing;
-                document.getElementById("btn-play").textContent = playing ? "⏸ 暫停" : "▶ 播放";
-                if (playing) startYtSyncLoop();
+      hintEl.innerHTML = `<a href="https://www.youtube.com/watch?v=${escapeHtml(song.youtubeId)}" target="_blank" rel="noopener noreferrer" style="color:var(--text-muted);text-decoration:underline;">另開 YouTube 觀看 ↗</a>`;
+      destroyYtPlayer();
+      box.innerHTML = `<div id="yt-player-host" style="width:100%;height:100%;"></div>`;
+      try {
+        await loadYouTubeAPI();
+        ytPlayer = new YT.Player("yt-player-host", {
+          videoId: song.youtubeId,
+          playerVars: { rel: 0, enablejsapi: 1, modestbranding: 1, origin: window.location.origin },
+          events: {
+            onReady: (e) => {
+              const iframe = e.target.getIframe?.();
+              if (iframe) {
+                iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+                iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+                iframe.setAttribute("allowfullscreen", "");
               }
+              try { e.target.setPlaybackRate(state.speed); } catch {}
+              const ytDur = Number(e.target.getDuration?.() || 0);
+              if (ytDur > 0) song.duration = Math.ceil(ytDur);
+              updateSyncUI(false);
+              startYtSyncLoop();
+            },
+            onStateChange: (e) => {
+              const playing = e.data === YT.PlayerState.PLAYING;
+              state.isPlaying = playing;
+              document.getElementById("btn-play").textContent = playing ? "⏸ 暫停" : "▶ 播放";
+              if (playing) startYtSyncLoop();
             }
-          });
-        } catch {
-          box.innerHTML = `<iframe src="https://www.youtube.com/embed/${escapeHtml(song.youtubeId)}?rel=0&enablejsapi=1" title="${escapeHtml(song.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
-        }
-      } else {
-        destroyYtPlayer();
-        hintEl.textContent = "模擬同步試播（點擊播放體驗 SRT）";
-        box.innerHTML = `
-          <div class="sim-canvas" style="background:${escapeHtml(song.gradient || "linear-gradient(135deg,#3B9B74,#5DADE2)")};">
-            <div class="sim-content">
-              ${getThumbSVG(song.svgIcon)}
-              <div style="font-family:var(--font-serif);font-size:20px;font-weight:800;">${escapeHtml(song.title)}</div>
-              <div class="sim-eq ${state.isPlaying ? "playing" : ""}" id="sim-eq"><span></span><span></span><span></span><span></span><span></span></div>
-              <div class="sim-badge">${escapeHtml(song.unit)} · 模擬同步試播中</div>
-            </div>
-          </div>`;
+          }
+        });
+      } catch {
+        box.innerHTML = `<iframe src="https://www.youtube.com/embed/${escapeHtml(song.youtubeId)}?rel=0&enablejsapi=1" title="${escapeHtml(song.title)}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
       }
     }
 
@@ -1755,7 +1812,13 @@
 
       const rows = document.querySelectorAll("#srt-list .srt-row");
       rows.forEach((r, i) => r.classList.toggle("active", i === idx));
-      if ((changed || shouldScroll) && rows[idx]) rows[idx].scrollIntoView({ behavior: "smooth", block: "nearest" });
+      const listEl = document.getElementById("srt-list");
+      // 僅捲動歌詞清單內部容器，絕不呼叫 scrollIntoView 拉動整頁與影片！
+      if (state.autoFollowLyrics && (changed || shouldScroll) && listEl && rows[idx]) {
+        const r = rows[idx];
+        const targetTop = r.offsetTop - listEl.offsetTop - listEl.clientHeight / 2 + r.clientHeight / 2;
+        listEl.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+      }
     }
 
     function seekToTime(sec) {
@@ -1820,12 +1883,12 @@
       return {
         id: raw?.id || fallbackId,
         title: String(raw?.title || "未命名歌曲"),
-        category: ["atom", "chem", "optics", "force"].includes(raw?.category) ? raw.category : "chem",
+        category: String(raw?.category || "g8a-ch4"),
         unit: String(raw?.unit || "理化點歌機"),
         metaNote: String(raw?.metaNote || `共 ${parsed.length} 句同步 SRT 歌詞`),
         youtubeId: extractYoutubeId(raw?.youtubeId) || "dQw4w9WgXcQ",
         gradient: String(raw?.gradient || "linear-gradient(135deg, #3B9B74 0%, #5DADE2 100%)"),
-        svgIcon: ["atom", "flask", "prism", "drop"].includes(raw?.svgIcon) ? raw.svgIcon : "atom",
+        svgIcon: String(raw?.svgIcon || "atom"),
         duration: dur,
         keywords: Array.isArray(raw?.keywords) ? raw.keywords : [],
         sections: raw?.sections || {
@@ -1914,7 +1977,8 @@
       document.getElementById("admin-form-heading").textContent = `✏️ 編輯：《${song.title}》`;
       document.getElementById("admin-edit-id").value = song.id;
       document.getElementById("admin-song-title").value = song.title;
-      document.getElementById("admin-song-cat").value = song.category;
+      const legacyMap = { atom: "g8a-ch6", chem: "g8b-ch1", optics: "g8a-ch4", force: "g9a-ch2" };
+      document.getElementById("admin-song-cat").value = NANI_CHAPTERS[song.category] ? song.category : (legacyMap[song.category] || "g8a-ch4");
       document.getElementById("admin-song-unit").value = song.unit;
       document.getElementById("admin-yt-url").value = song.youtubeId;
       document.getElementById("admin-gradient").value = song.gradient;
@@ -2009,17 +2073,18 @@
       });
     });
 
-    document.getElementById("btn-vid-yt").addEventListener("click", () => {
-      state.videoMode = "yt";
-      clearInterval(simTimerId);
-      state.isPlaying = false;
-      document.getElementById("btn-play").textContent = "▶ 播放";
-      renderVideoBox();
+    document.getElementById("btn-auto-scroll").addEventListener("click", (e) => {
+      state.autoFollowLyrics = !state.autoFollowLyrics;
+      e.currentTarget.classList.toggle("active", state.autoFollowLyrics);
+      e.currentTarget.textContent = state.autoFollowLyrics ? "📌 歌詞內部跟隨：開" : "📌 歌詞內部跟隨：關";
     });
-    document.getElementById("btn-vid-sim").addEventListener("click", () => {
-      state.videoMode = "sim";
-      togglePlay(false);
-      renderVideoBox();
+
+    document.getElementById("admin-song-cat").addEventListener("change", (e) => {
+      const ch = NANI_CHAPTERS[e.target.value];
+      if (!ch) return;
+      document.getElementById("admin-icon").value = ch.icon;
+      document.getElementById("admin-song-unit").value = ch.unit;
+      document.getElementById("admin-gradient").value = ch.grad;
     });
 
     document.querySelectorAll("#cat-group .side-pill").forEach(btn => {
