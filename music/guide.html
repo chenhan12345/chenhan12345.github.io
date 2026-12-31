@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📖 理化點歌機｜圖文使用說明書</title>
+  <style>
+    :root {
+      --bg: #fff9f5;
+      --surface: #ffffff;
+      --surface-2: #fdf2f6;
+      --border: #f0dce5;
+      --text: #3f3347;
+      --muted: #7a6984;
+      --primary: #3b9b74;
+      --primary-dark: #257554;
+      --primary-soft: #e6f6ef;
+      --accent: #e86c9a;
+      --accent-soft: #fff0f5;
+      --gold: #d97706;
+      --gold-soft: #fef3c7;
+      --shadow: 0 6px 24px rgba(100, 75, 110, 0.08);
+    }
+    body[data-theme="ocean"] {
+      --bg: #f3f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef4fa;
+      --border: #d5e2ef;
+      --text: #1e293b;
+      --muted: #5a6d82;
+      --primary: #1e5aa8;
+      --primary-dark: #15407a;
+      --primary-soft: #e6f0ff;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --shadow: 0 6px 24px rgba(30, 90, 168, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.04rem; }
+    .brand-badge {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--primary-soft); color: var(--primary-dark);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill-btn {
+      font-family: inherit; font-size: 0.85rem; font-weight: 700;
+      border-radius: 999px; padding: 6px 14px; text-decoration: none;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: transform 0.14s, border-color 0.14s;
+    }
+    .pill-btn:hover { transform: translateY(-1px); border-color: var(--primary); }
+    .pill-btn.primary {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .wrap { max-width: 980px; margin: 22px auto 48px; padding: 0 16px; }
+    .hero {
+      background: linear-gradient(135deg, var(--primary-soft), var(--accent-soft));
+      border: 1px solid var(--border); border-radius: 20px;
+      padding: 26px 24px; box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    .hero h1 { font-size: 1.65rem; font-weight: 900; margin-bottom: 8px; }
+    .hero p { color: var(--muted); font-size: 0.98rem; }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .hero-tag {
+      font-size: 0.78rem; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85); border: 1px solid var(--border); color: var(--primary-dark);
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 22px; box-shadow: var(--shadow); margin-bottom: 18px;
+    }
+    .card h2 {
+      font-size: 1.22rem; font-weight: 900; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px; color: var(--primary-dark);
+    }
+    .sub-desc { color: var(--muted); font-size: 0.92rem; margin-bottom: 14px; }
+    .svg-frame {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; overflow-x: auto;
+    }
+    .svg-frame svg { display: block; width: 100%; height: auto; min-width: 560px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .mini-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px;
+    }
+    .mini-box strong { display: block; font-size: 0.98rem; margin-bottom: 4px; color: var(--text); }
+    .mini-box p { font-size: 0.88rem; color: var(--muted); }
+    .mode-pill {
+      display: inline-block; font-size: 0.78rem; font-weight: 800;
+      padding: 2px 9px; border-radius: 999px; margin-bottom: 6px;
+      background: var(--primary-soft); color: var(--primary-dark);
+    }
+    .callout {
+      background: var(--gold-soft); border-left: 4px solid var(--gold);
+      border-radius: 10px; padding: 11px 14px; margin-top: 12px;
+      font-size: 0.88rem; color: #6b4400;
+    }
+    .step-list { list-style: none; display: grid; gap: 9px; margin-top: 8px; }
+    .step-list li {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 13px; font-size: 0.9rem;
+    }
+    .step-num {
+      flex: 0 0 24px; height: 24px; border-radius: 999px;
+      background: var(--primary); color: #fff; font-weight: 900; font-size: 0.8rem;
+      display: flex; align-items: center; justify-content: center; margin-top: 2px;
+    }
+    footer {
+      text-align: center; padding: 20px 16px 32px;
+      color: var(--muted); font-size: 13px; line-height: 1.8;
+    }
+    footer a { color: var(--primary-dark); font-weight: 700; text-decoration: none; }
+    @media (max-width: 640px) {
+      .hero { padding: 20px 16px; }
+      .hero h1 { font-size: 1.35rem; }
+      .card { padding: 16px; }
+    }
+    @media print {
+      .topbar { position: static; }
+      .top-actions { display: none; }
+      body { background: #fff; }
+      .card, .hero { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+          <ellipse cx="16" cy="16" rx="12" ry="4.5" stroke="currentColor" stroke-width="2" transform="rotate(30 16 16)"/>
+          <ellipse cx="16" cy="16" rx="12" ry="4.5" stroke="currentColor" stroke-width="2" transform="rotate(-30 16 16)" opacity="0.7"/>
+          <circle cx="15" cy="18.5" r="2.6" fill="currentColor"/>
+          <path d="M17.6 18.5V10.5L22 9.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span>🎵 理化點歌機｜圖文使用說明書</span>
+    </div>
+    <div class="top-actions">
+      <button id="btn-theme" class="pill-btn" type="button">🎨 切換配色</button>
+      <a href="https://chenhan12345.github.io/" class="pill-btn">🏠 資源站首頁</a>
+      <a href="./" class="pill-btn primary">▶ 開啟理化點歌機</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>🎵 理化點歌機｜SCIENCE JUKEBOX</h1>
+      <p>免登入即可聽歌背理化！整合 <strong>YouTube MV 播放</strong>、<strong>同步 SRT 歌詞時間軸</strong>、<strong>自動螢光考點詞</strong> 與 <strong>依分類／自選歌單巡迴播放</strong>，適合課堂投影或段考前反覆練唱。</p>
+      <div class="hero-tags">
+        <span class="hero-tag">免登入直接聽</span>
+        <span class="hero-tag">SRT 同步歌詞</span>
+        <span class="hero-tag">分類＆自選巡迴歌單</span>
+        <span class="hero-tag">0.75x–1.25x 倍速</span>
+        <span class="hero-tag">段落循環練唱</span>
+      </div>
+    </section>
+
+    <!-- 一、介面配置一目了然 -->
+    <section class="card">
+      <h2>🗺️ 一、介面配置一目了然</h2>
+      <p class="sub-desc">採用「左側控制＋右側主舞台」設計，看影片時下方歌詞只會在獨立框內捲動，不會把整個畫面拉走。</p>
+      <div class="svg-frame">
+        <svg viewBox="0 0 820 380" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, Microsoft JhengHei, sans-serif">
+          <rect x="4" y="4" width="812" height="372" rx="14" fill="#ffffff" stroke="#e5d7df" stroke-width="2"/>
+          <!-- 頂部列 -->
+          <rect x="16" y="14" width="788" height="38" rx="10" fill="#fdf2f6" stroke="#ecd6e0"/>
+          <text x="28" y="38" font-size="13" font-weight="800" fill="#3f3347">🎵 理化點歌機</text>
+          <rect x="270" y="21" width="260" height="24" rx="12" fill="#ffffff" stroke="#e5d7df"/>
+          <text x="285" y="37" font-size="11" fill="#257554" font-weight="700">🎬 影片＋歌詞 ｜ 💿 純歌詞 ｜ 📝 考點總覽</text>
+          <rect x="655" y="21" width="138" height="24" rx="12" fill="#e6f6ef" stroke="#3b9b74"/>
+          <text x="670" y="37" font-size="11" fill="#257554" font-weight="700">🎨 配色 · 📖 · ⚙️後台</text>
+
+          <!-- 左側控制欄 -->
+          <rect x="16" y="62" width="215" height="300" rx="12" fill="#fffaf7" stroke="#ecd6e0"/>
+          <text x="28" y="84" font-size="12" font-weight="800" fill="#257554">① 歌曲與歌單切換</text>
+          <rect x="28" y="92" width="90" height="20" rx="10" fill="#3b9b74"/>
+          <text x="38" y="106" font-size="10" fill="#fff" font-weight="700">📂 依分類歌單</text>
+          <rect x="122" y="92" width="95" height="20" rx="10" fill="#fff" stroke="#d8cbd3"/>
+          <text x="131" y="106" font-size="10" fill="#5b4760" font-weight="700">☑️ 自選歌單(N)</text>
+          <rect x="28" y="120" width="90" height="46" rx="8" fill="#2e86c1"/>
+          <circle cx="38" cy="130" r="7" fill="#3b9b74" stroke="#fff" stroke-width="1.2"/>
+          <text x="35" y="134" font-size="9" fill="#fff" font-weight="800">✓</text>
+          <text x="34" y="158" font-size="10" fill="#fff" font-weight="700">歌曲卡片</text>
+          <rect x="126" y="120" width="90" height="46" rx="8" fill="#e66b9c"/>
+          <circle cx="136" cy="130" r="7" fill="rgba(0,0,0,0.4)" stroke="#fff" stroke-width="1.2"/>
+          <text x="133" y="134" font-size="9" fill="#fff" font-weight="800">＋</text>
+          <text x="132" y="158" font-size="10" fill="#fff" font-weight="700">點 ＋ 加入</text>
+
+          <line x1="28" y1="180" x2="218" y2="180" stroke="#ecd6e0"/>
+          <text x="28" y="200" font-size="12" font-weight="800" fill="#257554">② 單元分類（學期篩選）</text>
+          <text x="28" y="218" font-size="10" fill="#7a6984">全部 / 國二上 / 國二下 / 國三上 / 國三下</text>
+
+          <line x1="28" y1="232" x2="218" y2="232" stroke="#ecd6e0"/>
+          <text x="28" y="252" font-size="12" font-weight="800" fill="#257554">③ 播放速度</text>
+          <text x="28" y="270" font-size="10" fill="#7a6984">0.75x 慢速 ─── 1.0x ─── 1.25x 複習</text>
+
+          <line x1="28" y1="284" x2="218" y2="284" stroke="#ecd6e0"/>
+          <text x="28" y="304" font-size="12" font-weight="800" fill="#257554">④ 段落循環</text>
+          <text x="28" y="322" font-size="10" fill="#7a6984">前奏+主歌 ｜ 副歌考點 ｜ 橋段</text>
+          <text x="28" y="346" font-size="10" fill="#e86c9a" font-weight="700">※ 段落循環中優先維持段落不切歌</text>
+
+          <!-- 右側主舞台：MV + 考點字卡 -->
+          <rect x="242" y="62" width="562" height="148" rx="12" fill="#ffffff" stroke="#ecd6e0"/>
+          <rect x="254" y="74" width="275" height="124" rx="10" fill="#1e293b"/>
+          <polygon points="382,120 382,152 408,136" fill="#ef4444"/>
+          <text x="266" y="94" font-size="11" fill="#e2e8f0" font-weight="700">YouTube MV 同步區</text>
+          <rect x="540" y="74" width="252" height="124" rx="10" fill="#fdf8f5" stroke="#ecd6e0"/>
+          <text x="554" y="96" font-size="12" font-weight="800" fill="#257554">即時考點大字卡＋速記方格</text>
+          <text x="554" y="124" font-size="13" font-weight="800" fill="#3f3347">「光線直進穿針孔…」</text>
+          <rect x="554" y="142" width="108" height="22" rx="6" fill="#fef3c7"/>
+          <text x="562" y="157" font-size="10" fill="#92400e" font-weight="700">自動螢光標記考點</text>
+
+          <!-- 中段播放控制列 -->
+          <rect x="242" y="218" width="562" height="44" rx="10" fill="#ffffff" stroke="#ecd6e0"/>
+          <rect x="252" y="227" width="32" height="26" rx="7" fill="#f3f1ed" stroke="#d8cbd3"/>
+          <text x="261" y="244" font-size="11">⏮</text>
+          <rect x="288" y="227" width="66" height="26" rx="7" fill="#3b9b74"/>
+          <text x="299" y="244" font-size="11" fill="#fff" font-weight="800">▶ 播放</text>
+          <rect x="358" y="227" width="32" height="26" rx="7" fill="#f3f1ed" stroke="#d8cbd3"/>
+          <text x="367" y="244" font-size="11">⏭</text>
+          <rect x="398" y="227" width="84" height="26" rx="7" fill="#e6f6ef" stroke="#3b9b74"/>
+          <text x="406" y="244" font-size="10.5" fill="#257554" font-weight="800">🔁 歌單巡迴</text>
+          <text x="490" y="244" font-size="10.5" fill="#7a6984" font-weight="700">歌單 1/4 · 0:20/3:24</text>
+          <rect x="615" y="236" width="175" height="8" rx="4" fill="#ece7e1"/>
+          <rect x="615" y="236" width="64" height="8" rx="4" fill="#3b9b74"/>
+
+          <!-- 下方 SRT 時間軸 -->
+          <rect x="242" y="270" width="562" height="92" rx="12" fill="#ffffff" stroke="#ecd6e0"/>
+          <text x="256" y="290" font-size="11.5" font-weight="800" fill="#3f3347">🎼 同步 SRT 歌詞時間軸（獨立內部捲動，不拉動整頁）</text>
+          <rect x="652" y="277" width="138" height="20" rx="10" fill="#e6f6ef" stroke="#3b9b74"/>
+          <text x="662" y="291" font-size="10" fill="#257554" font-weight="700">📌 歌詞內部跟隨：開</text>
+          <rect x="256" y="302" width="534" height="24" rx="7" fill="#e6f6ef"/>
+          <text x="266" y="318" font-size="11" fill="#257554" font-weight="700">00:12 ｜ 第 1 句 ｜ 點擊任一句歌詞即可直接跳轉該秒數</text>
+          <rect x="256" y="330" width="534" height="22" rx="7" fill="#faf8f6"/>
+          <text x="266" y="345" font-size="11" fill="#7a6984">00:18 ｜ 第 2 句 ｜ 螢光考點詞會自動反白標示</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 二、三大檢視模式 -->
+    <section class="card">
+      <h2>🧭 二、三大檢視模式</h2>
+      <div class="grid-3">
+        <div class="mini-box">
+          <span class="mode-pill">🎬 影片＋歌詞</span>
+          <strong>邊看 MV 邊追考點</strong>
+          <p>左側播 YouTube MV、右側同步放大當前考點與速記方格，課堂投影最直覺。</p>
+        </div>
+        <div class="mini-box">
+          <span class="mode-pill">💿 純歌詞練唱</span>
+          <strong>專心跟唱背口訣</strong>
+          <p>隱藏影片區域並放大歌詞排版，適合平板或手機全螢幕純背誦歌詞重點。</p>
+        </div>
+        <div class="mini-box">
+          <span class="mode-pill">📝 考點總覽</span>
+          <strong>考前快速總複習</strong>
+          <p>將整首歌的每一句字幕整理成條列考點卡片，30 秒掃描完整單元的精華。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 三、選擇歌單與巡迴播放 -->
+    <section class="card">
+      <h2>🔁 三、選擇歌單與巡迴播放（新功能）</h2>
+      <p class="sub-desc">開啟網頁預設為<strong>「▶ 單曲停止」</strong>；當你想連續複習多首歌時，可依學期分類或自選歌單開啟巡迴連播。</p>
+      <div class="svg-frame" style="margin-bottom:14px;">
+        <svg viewBox="0 0 820 155" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, Microsoft JhengHei, sans-serif">
+          <rect x="2" y="2" width="816" height="151" rx="12" fill="#fffaf7" stroke="#ecd6e0"/>
+          <!-- Step 1 -->
+          <rect x="16" y="18" width="236" height="118" rx="10" fill="#ffffff" stroke="#d8cbd3"/>
+          <text x="30" y="42" font-size="12" font-weight="800" fill="#257554">步驟 1｜選歌單來源</text>
+          <text x="30" y="66" font-size="11" fill="#3f3347">• 📂 依分類歌單：跟隨②學期分類</text>
+          <text x="30" y="88" font-size="11" fill="#3f3347">• ☑️ 自選歌單：點歌卡左上 ＋/✓</text>
+          <text x="30" y="110" font-size="10.5" fill="#7a6984">（自選清單會記憶在瀏覽器中）</text>
+
+          <text x="263" y="82" font-size="20" font-weight="800" fill="#3b9b74">➜</text>
+
+          <!-- Step 2 -->
+          <rect x="292" y="18" width="236" height="118" rx="10" fill="#ffffff" stroke="#d8cbd3"/>
+          <text x="306" y="42" font-size="12" font-weight="800" fill="#257554">步驟 2｜切巡迴模式</text>
+          <text x="306" y="66" font-size="11" fill="#3f3347">點「🔁 巡迴播放歌單」一鍵開播，</text>
+          <text x="306" y="86" font-size="11" fill="#3f3347">或按播放列模式鈕依序切換：</text>
+          <text x="306" y="110" font-size="10.5" fill="#92400e" font-weight="700">單曲停止 → 歌單巡迴 → 隨機 → 單曲循環</text>
+
+          <text x="539" y="82" font-size="20" font-weight="800" fill="#3b9b74">➜</text>
+
+          <!-- Step 3 -->
+          <rect x="568" y="18" width="236" height="118" rx="10" fill="#ffffff" stroke="#d8cbd3"/>
+          <text x="582" y="42" font-size="12" font-weight="800" fill="#257554">步驟 3｜無縫自動連播</text>
+          <text x="582" y="66" font-size="11" fill="#3f3347">• 播完自動換下一首＋同步歌詞</text>
+          <text x="582" y="88" font-size="11" fill="#3f3347">• 自動保留目前播放倍速</text>
+          <text x="582" y="110" font-size="11" fill="#3f3347">• 支援 ⏮ 上一首 / ⏭ 下一首手動切</text>
+        </svg>
+      </div>
+      <div class="grid-2">
+        <div class="mini-box">
+          <strong>📂 依分類歌單 vs ☑️ 自選歌單</strong>
+          <p><strong>依分類歌單</strong>適合針對單一學期（如國二上）整包連續聽；<strong>自選歌單</strong>可點擊每張歌卡左上角 <code>＋</code> 跨學期自由挑歌，切到自選模式還提供「＋ 加入目前分類」與「清空自選」。</p>
+        </div>
+        <div class="mini-box">
+          <strong>4 種播放模式（預設：▶ 單曲停止）</strong>
+          <p><strong>▶ 單曲停止</strong>（播完即停）／ <strong>🔁 歌單巡迴</strong>（播完最後一首自動回第 1 首）／ <strong>🔀 隨機巡迴</strong>（不重複隨機播完一輪再重洗）／ <strong>🔂 單曲循環</strong>（單首重複練唱）。</p>
+        </div>
+      </div>
+      <div class="callout">
+        💡 <strong>小提醒：</strong>若正在使用左側「④ 段落循環」（例如一直重播副歌考點），系統會優先維持段落循環，不會誤跳下一首；按「× 取消循環」後即恢復整首／歌單巡迴。
+      </div>
+    </section>
+
+    <!-- 四、高效複習小技巧 -->
+    <section class="card">
+      <h2>✨ 四、高效複習小技巧</h2>
+      <div class="grid-2">
+        <div class="mini-box">
+          <strong>🎯 點歌詞跳轉 ＆ 空白鍵控制</strong>
+          <p>點擊下方時間軸任一句歌詞會直接跳到該秒數並開始播放；電腦上按鍵盤 <code>空白鍵</code> 即可快速播放／暫停。</p>
+        </div>
+        <div class="mini-box">
+          <strong>📌 歌詞內部跟隨開關</strong>
+          <p>想自己上下滑動看整首歌詞時，可關閉「📌 歌詞內部跟隨：關」，看影片不被捲動干擾。</p>
+        </div>
+        <div class="mini-box">
+          <strong>⚡ 0.75x～1.25x 倍速切換</strong>
+          <p>剛學新單元用 <code>0.75x</code> 慢速聽清口訣；考前衝刺直接開 <code>1.25x</code> 快速連播。</p>
+        </div>
+        <div class="mini-box">
+          <strong>🔄 段落循環精準補強</strong>
+          <p>點選「前奏+主歌 / 副歌考點 / 橋段」即可只重複最核心的幾句，背熟再切換下一首。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 五、老師雲端後台上架指南 -->
+    <section class="card">
+      <h2>⚙️ 五、老師雲端後台上架指南（授課教師專用）</h2>
+      <p class="sub-desc">學生端免登入即可使用；教師可透過右上角「⚙️ 老師後台」登入授權管理員 Google 帳號直接線上維護歌單。</p>
+      <ul class="step-list">
+        <li><span class="step-num">1</span><div><strong>Google 管理員登入：</strong>點右上角「⚙️ 老師後台」並以授權的管理員帳號登入後，即可新增、編輯、上下調整順序或刪除歌曲。</div></li>
+        <li><span class="step-num">2</span><div><strong>選章節自動帶入圖示與配色：</strong>從「章節分類」選擇國二上～國三下對應單元，系統會自動匹配 13 款理化專屬 SVG 圖示與卡片漸層。</div></li>
+        <li><span class="step-num">3</span><div><strong>標籤膠囊考點詞編輯器：</strong>每個螢光考點詞以自動換行的標籤呈現，點 <code>×</code> 即可刪除；下方輸入欄支援用逗號貼上多個新詞並按 <code>Enter</code> 新增，亦可切換「批次文字編輯」。</div></li>
+        <li><span class="step-num">4</span><div><strong>上傳 .srt 字幕：</strong>拖曳或貼上 <code>.srt</code> 時間軸字幕後點「☁️ 發布／儲存至雲端」，所有學生重新整理即可同步收看。</div></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div>由 <strong>大墩國中 Hank 老師</strong> 設計製作 · 免費開放教育教學使用</div>
+    <a href="https://chenhan12345.github.io/">Hank 老師數位資源站</a>
+  </footer>
+
+  <script>
+    const THEME_KEY = "science_jukebox_theme";
+    function applyGuideTheme(t) {
+      const next = t === "ocean" ? "ocean" : "macaron";
+      document.body.setAttribute("data-theme", next);
+      try { localStorage.setItem(THEME_KEY, next); } catch {}
+      document.getElementById("btn-theme").textContent = next === "ocean" ? "🎨 海藍×銀杏金" : "🎨 馬卡龍實驗室";
+    }
+    applyGuideTheme((() => { try { return localStorage.getItem(THEME_KEY); } catch { return "macaron"; } })());
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      const cur = document.body.getAttribute("data-theme");
+      applyGuideTheme(cur === "ocean" ? "macaron" : "ocean");
+    });
+  </script>
+</body>
+</html>
