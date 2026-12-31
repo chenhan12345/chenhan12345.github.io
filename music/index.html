@@ -1037,6 +1037,31 @@
     }
     .kw-add-btn:hover { filter: brightness(0.95); }
     .kw-empty { font-size: 12px; color: var(--text-muted); padding: 2px 0; }
+    .pl-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+    .pl-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .song-thumb.in-custom { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.85); }
+    .thumb-check {
+      position: absolute; top: 6px; left: 6px; width: 22px; height: 22px;
+      border-radius: 999px; background: rgba(0,0,0,0.38); color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.75);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; z-index: 2; cursor: pointer;
+      transition: transform 0.12s, background 0.12s;
+    }
+    .thumb-check:hover { transform: scale(1.1); }
+    .thumb-check.checked { background: var(--primary); border-color: #fff; }
+    .btn-transport-sm {
+      padding: 7px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+      background: var(--bg-subtle, #f6f4ef); color: var(--text-sub);
+      border: 1px solid var(--border); cursor: pointer; white-space: nowrap;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .btn-transport-sm:hover { border-color: var(--primary); color: var(--primary-dark, var(--primary)); }
+    .btn-transport-sm.active {
+      background: var(--primary-soft); color: var(--primary-dark, var(--primary));
+      border-color: var(--primary);
+    }
+    .queue-badge { font-size: 11.5px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
   </style>
 </head>
 <body data-theme="macaron">
@@ -1094,6 +1119,15 @@
         <div class="side-section-head">
           <span class="side-label">① 歌曲</span>
           <span id="song-count-badge" class="side-count">共 4 首</span>
+        </div>
+        <div id="pl-source-bar" class="pl-bar">
+          <button class="side-pill active" data-pl-src="category" type="button">📂 依分類歌單</button>
+          <button class="side-pill" data-pl-src="custom" type="button" id="btn-pl-custom">☑️ 自選歌單 (0)</button>
+        </div>
+        <div id="pl-quick-actions" class="pl-actions">
+          <button id="btn-pl-start-loop" class="side-pill" type="button" title="以目前歌單開始順序巡迴播放">🔁 巡迴播放歌單</button>
+          <button id="btn-pl-add-cat" class="side-pill" type="button" style="display:none;">＋ 加入目前分類</button>
+          <button id="btn-pl-clear" class="side-pill cancel-btn" type="button" style="display:none;">清空自選</button>
         </div>
         <div id="song-grid" class="song-grid-2x2"></div>
         <div id="song-meta-note" class="song-meta-note"></div>
@@ -1194,7 +1228,13 @@
 
         <!-- 中段播放控制列 -->
         <section class="panel transport-bar" style="margin-bottom:16px;">
-          <button id="btn-play" class="btn-play-main" type="button">▶ 播放</button>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button id="btn-prev" class="btn-transport-sm" type="button" title="上一首">⏮</button>
+            <button id="btn-play" class="btn-play-main" type="button">▶ 播放</button>
+            <button id="btn-next" class="btn-transport-sm" type="button" title="下一首">⏭</button>
+          </div>
+          <button id="btn-play-mode" class="btn-transport-sm" type="button" title="點擊切換：單曲停止 → 歌單巡迴 → 隨機巡迴 → 單曲循環">▶ 單曲停止</button>
+          <span id="queue-status" class="queue-badge"></span>
           <div id="time-display" class="time-display">0:00 / 0:48</div>
           <div id="seek-track" class="seek-track" title="點擊跳轉時間">
             <div id="seek-loop-range" class="seek-loop-range"></div>
@@ -1602,12 +1642,33 @@
     }
 
     const THEME_KEY = "science_jukebox_theme";
+    const CUSTOM_PLAYLIST_KEY = "science_jukebox_custom_playlist";
+
+    function loadCustomPlaylist() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CUSTOM_PLAYLIST_KEY) || "[]");
+        return Array.isArray(raw) ? raw.filter(id => typeof id === "string" && id) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCustomPlaylist(ids) {
+      try {
+        localStorage.setItem(CUSTOM_PLAYLIST_KEY, JSON.stringify(ids));
+      } catch {}
+    }
+
     const state = {
       theme: localStorage.getItem(THEME_KEY) === "ocean" ? "ocean" : "macaron",
       mode: "mv",
       videoMode: "yt",
       autoFollowLyrics: true,
       activeCat: "all",
+      playlistSource: "category",
+      playMode: "single",
+      customIds: loadCustomPlaylist(),
+      shuffleBag: [],
       currentSongId: "",
       isPlaying: false,
       currentTime: 0,
@@ -1620,6 +1681,7 @@
     let simTimerId = null;
     let ytSyncTimer = null;
     let ytPlayer = null;
+    let ytPlayerReady = false;
     let ytApiReady = false;
     let ytReadyPromise = null;
 
@@ -1643,6 +1705,7 @@
     function destroyYtPlayer() {
       clearInterval(ytSyncTimer);
       ytSyncTimer = null;
+      ytPlayerReady = false;
       if (ytPlayer && typeof ytPlayer.destroy === "function") {
         try { ytPlayer.destroy(); } catch {}
       }
@@ -1709,25 +1772,111 @@
         state.theme === "macaron" ? "🎨 馬卡龍實驗室" : "🎨 海藍×銀杏金";
     }
 
+    function getActiveQueue() {
+      if (state.playlistSource === "custom") {
+        return SONGS_DATA.filter(s => state.customIds.includes(s.id) && s.youtubeId);
+      }
+      return SONGS_DATA.filter(s => matchesGradeFilter(s, state.activeCat) && s.youtubeId);
+    }
+
+    function updatePlaylistUI() {
+      if (hasReceivedCloudSnapshot) {
+        const validSet = new Set(SONGS_DATA.map(s => s.id));
+        const pruned = state.customIds.filter(id => validSet.has(id));
+        if (pruned.length !== state.customIds.length) {
+          state.customIds = pruned;
+          saveCustomPlaylist(pruned);
+        }
+      }
+
+      const customBtn = document.getElementById("btn-pl-custom");
+      if (customBtn) customBtn.textContent = `☑️ 自選歌單 (${state.customIds.length})`;
+
+      document.querySelectorAll("#pl-source-bar .side-pill").forEach(b => {
+        b.classList.toggle("active", b.dataset.plSrc === state.playlistSource);
+      });
+
+      const isCustom = state.playlistSource === "custom";
+      const addCatBtn = document.getElementById("btn-pl-add-cat");
+      const clearBtn = document.getElementById("btn-pl-clear");
+      if (addCatBtn) addCatBtn.style.display = isCustom ? "inline-flex" : "none";
+      if (clearBtn) clearBtn.style.display = isCustom ? "inline-flex" : "none";
+
+      const modeMap = {
+        "single": { label: "▶ 單曲停止", active: false },
+        "loop-list": { label: "🔁 歌單巡迴", active: true },
+        "shuffle-list": { label: "🔀 隨機巡迴", active: true },
+        "repeat-one": { label: "🔂 單曲循環", active: true }
+      };
+      const m = modeMap[state.playMode] || modeMap.single;
+      const modeBtn = document.getElementById("btn-play-mode");
+      if (modeBtn) {
+        modeBtn.textContent = m.label;
+        modeBtn.classList.toggle("active", m.active);
+      }
+
+      const startLoopBtn = document.getElementById("btn-pl-start-loop");
+      if (startLoopBtn) {
+        startLoopBtn.classList.toggle("active", state.playMode === "loop-list" || state.playMode === "shuffle-list");
+      }
+
+      const queueBadge = document.getElementById("queue-status");
+      if (queueBadge) {
+        const q = getActiveQueue();
+        if (!hasReceivedCloudSnapshot) {
+          queueBadge.textContent = "";
+        } else if (!q.length) {
+          queueBadge.textContent = isCustom ? "自選歌單為空" : "目前分類無可播影片";
+        } else {
+          const idx = q.findIndex(s => s.id === state.currentSongId);
+          queueBadge.textContent = idx >= 0 ? `歌單 ${idx + 1} / ${q.length}` : `歌單共 ${q.length} 首`;
+        }
+      }
+    }
+
     function renderSongGrid() {
-      const filtered = SONGS_DATA.filter(s => matchesGradeFilter(s, state.activeCat));
+      const baseFiltered = SONGS_DATA.filter(s => matchesGradeFilter(s, state.activeCat));
+      const isCustom = state.playlistSource === "custom";
+      const filtered = isCustom ? SONGS_DATA.filter(s => state.customIds.includes(s.id)) : baseFiltered;
       document.getElementById("song-count-badge").textContent = hasReceivedCloudSnapshot ? `共 ${filtered.length} 首` : "載入中…";
       const grid = document.getElementById("song-grid");
-      const emptyMsg = hasReceivedCloudSnapshot ? "此分類目前尚無歌曲" : "⏳ 正在同步雲端歌單…";
-      grid.innerHTML = filtered.length ? filtered.map(s => `
-        <button type="button" class="song-thumb ${s.id === state.currentSongId ? "active" : ""}"
+      const emptyMsg = !hasReceivedCloudSnapshot
+        ? "⏳ 正在同步雲端歌單…"
+        : (isCustom ? "自選歌單目前為空，可切回「依分類歌單」勾選歌曲或按「＋ 加入目前分類」" : "此分類目前尚無歌曲");
+      grid.innerHTML = filtered.length ? filtered.map(s => {
+        const inCustom = state.customIds.includes(s.id);
+        return `
+        <button type="button" class="song-thumb ${s.id === state.currentSongId ? "active" : ""} ${isCustom && inCustom ? "in-custom" : ""}"
           data-id="${escapeHtml(s.id)}" style="background:${escapeHtml(s.gradient || "linear-gradient(135deg,#3B9B74,#5DADE2)")};">
+          <span class="thumb-check ${inCustom ? "checked" : ""}" data-check-id="${escapeHtml(s.id)}" title="${inCustom ? "移出自選歌單" : "加入自選歌單"}">${inCustom ? "✓" : "＋"}</span>
           <div class="song-thumb-icon">${getThumbSVG(s.svgIcon)}</div>
           <div class="song-thumb-title">${escapeHtml(s.title)}</div>
-        </button>
-      `).join("") : `<div style="grid-column:1/-1;font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">${emptyMsg}</div>`;
+        </button>`;
+      }).join("") : `<div style="grid-column:1/-1;font-size:12px;color:var(--text-muted);text-align:center;padding:12px;">${emptyMsg}</div>`;
+      grid.querySelectorAll(".thumb-check").forEach(chk => {
+        chk.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const cid = chk.dataset.checkId;
+          const idx = state.customIds.indexOf(cid);
+          if (idx >= 0) {
+            state.customIds.splice(idx, 1);
+            showToast("已移出自選歌單");
+          } else {
+            state.customIds.push(cid);
+            showToast("✅ 已加入自選歌單");
+          }
+          saveCustomPlaylist(state.customIds);
+          renderSongGrid();
+          updatePlaylistUI();
+        });
+      });
       grid.querySelectorAll(".song-thumb").forEach(btn => {
         btn.addEventListener("click", () => selectSong(btn.dataset.id));
       });
       document.getElementById("song-meta-note").textContent = getSong()?.metaNote || "";
     }
 
-    async function renderVideoBox() {
+    async function renderVideoBox(autoPlay = false) {
       const song = getSong();
       const box = document.getElementById("video-frame");
       const hintEl = document.getElementById("video-hint");
@@ -1751,6 +1900,7 @@
           playerVars: { rel: 0, enablejsapi: 1, modestbranding: 1, origin: window.location.origin },
           events: {
             onReady: (e) => {
+              ytPlayerReady = true;
               const iframe = e.target.getIframe?.();
               if (iframe) {
                 iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
@@ -1762,12 +1912,31 @@
               if (ytDur > 0) song.duration = Math.ceil(ytDur);
               updateSyncUI(false);
               startYtSyncLoop();
+              if (autoPlay) {
+                try { e.target.playVideo(); } catch {}
+              }
             },
             onStateChange: (e) => {
               const playing = e.data === YT.PlayerState.PLAYING;
               state.isPlaying = playing;
               document.getElementById("btn-play").textContent = playing ? "⏸ 暫停" : "▶ 播放";
               if (playing) startYtSyncLoop();
+              if (e.data === YT.PlayerState.ENDED) {
+                const cur = getSong();
+                if (state.loopSection !== "none" && cur?.sections?.[state.loopSection]) {
+                  const sec = cur.sections[state.loopSection];
+                  seekToTime(sec.start);
+                  togglePlay(true);
+                } else if (state.playMode === "repeat-one") {
+                  seekToTime(0);
+                  togglePlay(true);
+                } else if (state.playMode === "loop-list" || state.playMode === "shuffle-list") {
+                  playNextInQueue(true);
+                } else {
+                  state.isPlaying = false;
+                  document.getElementById("btn-play").textContent = "▶ 播放";
+                }
+              }
             }
           }
         });
@@ -1936,7 +2105,7 @@
       }
     }
 
-    function selectSong(id) {
+    function selectSong(id, { autoPlay = false } = {}) {
       state.currentSongId = id;
       state.currentTime = 0;
       state.activeLineIdx = 0;
@@ -1945,12 +2114,75 @@
       clearInterval(simTimerId);
       state.isPlaying = false;
       document.getElementById("btn-play").textContent = "▶ 播放";
-      renderKeywordChips();
-    renderSongGrid();
-      renderVideoBox();
+      renderSongGrid();
       renderSRTTimeline();
       renderOverview();
       updateSyncUI(true);
+      updatePlaylistUI();
+
+      const song = getSong();
+      if (autoPlay && ytPlayer && ytPlayerReady && typeof ytPlayer.loadVideoById === "function" && song?.youtubeId) {
+        const hintEl = document.getElementById("video-hint");
+        if (hintEl) {
+          hintEl.innerHTML = `<a href="https://www.youtube.com/watch?v=${escapeHtml(song.youtubeId)}" target="_blank" rel="noopener noreferrer" style="color:var(--text-muted);text-decoration:underline;">另開 YouTube 觀看 ↗</a>`;
+        }
+        try {
+          ytPlayer.loadVideoById(song.youtubeId);
+          ytPlayer.setPlaybackRate(state.speed);
+          state.isPlaying = true;
+          document.getElementById("btn-play").textContent = "⏸ 暫停";
+          startYtSyncLoop();
+          return;
+        } catch {}
+      }
+      renderVideoBox(autoPlay);
+    }
+
+    function playNextInQueue(autoTriggered = false) {
+      const queue = getActiveQueue();
+      if (!queue.length) {
+        showToast("目前歌單沒有可播放的歌曲");
+        state.isPlaying = false;
+        document.getElementById("btn-play").textContent = "▶ 播放";
+        return;
+      }
+      let target = null;
+      if (state.playMode === "shuffle-list") {
+        const validIds = new Set(queue.map(s => s.id));
+        state.shuffleBag = state.shuffleBag.filter(id => validIds.has(id) && id !== state.currentSongId);
+        if (!state.shuffleBag.length) {
+          state.shuffleBag = queue.map(s => s.id).filter(id => queue.length === 1 || id !== state.currentSongId);
+          for (let i = state.shuffleBag.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [state.shuffleBag[i], state.shuffleBag[j]] = [state.shuffleBag[j], state.shuffleBag[i]];
+          }
+        }
+        const nextId = state.shuffleBag.shift() || queue[0].id;
+        target = queue.find(s => s.id === nextId) || queue[0];
+      } else {
+        const idx = queue.findIndex(s => s.id === state.currentSongId);
+        const nextIdx = idx >= 0 ? (idx + 1) % queue.length : 0;
+        target = queue[nextIdx];
+      }
+      if (target) {
+        selectSong(target.id, { autoPlay: true });
+        showToast(`${autoTriggered ? "⏭ 自動連播" : "⏭ 下一首"}：《${target.title}》`);
+      }
+    }
+
+    function playPrevInQueue() {
+      const queue = getActiveQueue();
+      if (!queue.length) {
+        showToast("目前歌單沒有可播放的歌曲");
+        return;
+      }
+      const idx = queue.findIndex(s => s.id === state.currentSongId);
+      const prevIdx = idx >= 0 ? (idx - 1 + queue.length) % queue.length : 0;
+      const target = queue[prevIdx];
+      if (target) {
+        selectSong(target.id, { autoPlay: true });
+        showToast(`⏮ 上一首：《${target.title}》`);
+      }
     }
 
     function normalizeSong(raw, fallbackId) {
@@ -2176,6 +2408,7 @@
         renderSRTTimeline();
         renderOverview();
         updateSyncUI(false);
+        updatePlaylistUI();
         renderAdminSongList();
         if (!wasLoaded || prevSongId !== state.currentSongId || prevYoutubeId !== nextYoutubeId) {
           renderVideoBox();
@@ -2264,10 +2497,81 @@
       btn.addEventListener("click", () => {
         state.activeCat = btn.dataset.cat;
         document.querySelectorAll("#cat-group .side-pill").forEach(b => b.classList.toggle("active", b === btn));
-        renderKeywordChips();
-    renderSongGrid();
+        renderSongGrid();
+        updatePlaylistUI();
       });
     });
+
+    document.querySelectorAll("#pl-source-bar .side-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.playlistSource = btn.dataset.plSrc === "custom" ? "custom" : "category";
+        renderSongGrid();
+        updatePlaylistUI();
+      });
+    });
+
+    document.getElementById("btn-pl-start-loop").addEventListener("click", () => {
+      const queue = getActiveQueue();
+      if (!queue.length) {
+        showToast(state.playlistSource === "custom" ? "請先在歌曲左上角勾選加入自選歌單" : "目前分類沒有可播放的歌曲");
+        return;
+      }
+      state.playMode = "loop-list";
+      updatePlaylistUI();
+      if (!queue.some(s => s.id === state.currentSongId)) {
+        selectSong(queue[0].id, { autoPlay: true });
+      } else {
+        togglePlay(true);
+      }
+      showToast("🔁 已開始歌單巡迴播放");
+    });
+
+    document.getElementById("btn-pl-add-cat").addEventListener("click", () => {
+      const catSongs = SONGS_DATA.filter(s => matchesGradeFilter(s, state.activeCat));
+      if (!catSongs.length) {
+        showToast("目前分類沒有歌曲可加入");
+        return;
+      }
+      const merged = [...state.customIds];
+      let added = 0;
+      for (const s of catSongs) {
+        if (!merged.includes(s.id)) {
+          merged.push(s.id);
+          added++;
+        }
+      }
+      state.customIds = merged;
+      saveCustomPlaylist(merged);
+      renderSongGrid();
+      updatePlaylistUI();
+      showToast(added ? `✅ 已加入 ${added} 首目前分類歌曲` : "目前分類歌曲皆已在自選歌單中");
+    });
+
+    document.getElementById("btn-pl-clear").addEventListener("click", () => {
+      state.customIds = [];
+      state.shuffleBag = [];
+      saveCustomPlaylist([]);
+      renderSongGrid();
+      updatePlaylistUI();
+      showToast("已清空自選歌單");
+    });
+
+    document.getElementById("btn-play-mode").addEventListener("click", () => {
+      const order = ["single", "loop-list", "shuffle-list", "repeat-one"];
+      const next = order[(order.indexOf(state.playMode) + 1) % order.length];
+      state.playMode = next;
+      updatePlaylistUI();
+      const toastMap = {
+        "single": "▶ 已切回：單曲播完停止",
+        "loop-list": "🔁 已切換：歌單順序巡迴",
+        "shuffle-list": "🔀 已切換：歌單隨機巡迴",
+        "repeat-one": "🔂 已切換：單曲循環播放"
+      };
+      showToast(toastMap[next]);
+    });
+
+    document.getElementById("btn-prev").addEventListener("click", playPrevInQueue);
+    document.getElementById("btn-next").addEventListener("click", () => playNextInQueue(false));
 
     const speedSlider = document.getElementById("speed-slider");
     const updateSpeed = (val) => {
@@ -2430,6 +2734,7 @@
     renderSRTTimeline();
     renderOverview();
     updateSyncUI(false);
+    updatePlaylistUI();
     subscribeSongs();
   </script>
 </body>
