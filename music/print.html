@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>理化點歌機｜學習單列印</title>
-  <link rel="stylesheet" href="assets/worksheet-print.css" />
+  <link rel="stylesheet" href="assets/worksheet-print.css?v=20270102b" />
   <style>
     /* 螢幕專用頂部控制列（列印時由 .no-print 完全隱藏） */
     .ws-toolbar {
@@ -163,6 +163,11 @@
     const autoPrint = params.get("autoprint") === "1";
 
     const isTeacher = mode === "teacher";
+    const sheetEl = document.getElementById("ws-sheet");
+    if (sheetEl) {
+      sheetEl.classList.toggle("ws-mode-teacher", isTeacher);
+      sheetEl.classList.toggle("ws-mode-student", !isTeacher);
+    }
     const badgeEl = document.getElementById("ws-badge");
     badgeEl.textContent = isTeacher ? "教師版（含解答）" : "學生版";
     badgeEl.classList.toggle("is-teacher", isTeacher);
