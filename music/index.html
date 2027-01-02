@@ -1487,7 +1487,7 @@
         </div>
         </div><!-- /#admin-view-songs -->
 
-        <!-- 學習單管理分頁（Firestore worksheets/{songId}） -->
+        <!-- 學習單管理分頁（Realtime Database scienceSongs/_worksheets/{songId}） -->
         <div id="admin-view-worksheet" style="display:none;flex-direction:column;gap:12px;">
           <div class="ws-admin-card">
             <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:8px;">
@@ -1532,7 +1532,7 @@
             </details>
 
             <div id="ws-size-bar" class="ws-size-bar">
-              <span>⚠️ Firestore 單筆文件上限 <strong>1 MiB</strong>（1,048,576 bytes），請避免內嵌大型 Base64 圖片。</span>
+              <span>⚠️ 建議單份學習單控制在 <strong>1 MiB</strong> 以內（1,048,576 bytes），請避免內嵌大型 Base64 圖片。</span>
               <span id="ws-size-readout">目前大小：0 KB / 1,024 KB</span>
             </div>
 
@@ -1562,7 +1562,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { getDatabase, ref, onValue, set, remove, update, get } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const TEACHER_ADMIN_EMAIL = "chartan12345@gmail.com";
     const FIREBASE_CONFIG = {
@@ -1578,7 +1577,6 @@
     const app = initializeApp(FIREBASE_CONFIG);
     const auth = getAuth(app);
     const db = getDatabase(app);
-    const fs = getFirestore(app);
     const provider = new GoogleAuthProvider();
     let currentTeacherUser = null;
     let isCloudLoaded = false;
@@ -2508,6 +2506,7 @@
           isCloudLoaded = true;
           const val = snap.val() || {};
           SONGS_DATA = Object.entries(val)
+            .filter(([k]) => k !== "_worksheets")
             .map(([k, v]) => normalizeSong(v, k))
             .sort((a, b) => (a.order - b.order) || (b.updatedAt - a.updatedAt));
           if (!SONGS_DATA.find(s => s.id === state.currentSongId)) {
@@ -2851,7 +2850,7 @@
     });
 
     // =========================================================
-    // 學習單管理模組（Firestore worksheets/{songId} · 支援 .html 檔案匯入）
+    // 學習單管理模組（Realtime Database scienceSongs/_worksheets/{songId} · 支援 .html 檔案匯入）
     // =========================================================
     let wsActiveMode = "student";
     let wsPreviewTimer = null;
@@ -3005,15 +3004,15 @@
         updateWsPreview();
         return;
       }
-      if (metaEl) metaEl.textContent = "⏳ 正在讀取 Firestore 學習單…";
+      if (metaEl) metaEl.textContent = "⏳ 正在讀取雲端學習單…";
       try {
-        const snap = await getDoc(doc(fs, "worksheets", songId));
+        const snap = await get(ref(db, `scienceSongs/_worksheets/${songId}`));
         if (snap.exists()) {
-          const d = snap.data() || {};
+          const d = snap.val() || {};
           stuEl.value = d.studentHtml || "";
           teaEl.value = d.teacherHtml || "";
           cssEl.value = d.customCss || "";
-          const dt = d.updatedAt?.toDate ? d.updatedAt.toDate().toLocaleString("zh-TW") : "";
+          const dt = d.updatedAt ? new Date(d.updatedAt).toLocaleString("zh-TW") : "";
           if (metaEl) metaEl.textContent = dt ? `最後更新：${dt}` : "已載入雲端學習單";
         } else {
           stuEl.value = "";
@@ -3040,24 +3039,24 @@
       const css = document.getElementById("ws-custom-css").value;
       const payload = {
         customCss: css,
-        updatedAt: serverTimestamp(),
+        updatedAt: Date.now(),
         updatedBy: currentTeacherUser.email
       };
       if (mode === "student" || mode === "both") payload.studentHtml = stu;
       if (mode === "teacher" || mode === "both") payload.teacherHtml = tea;
       const estBytes = new Blob([JSON.stringify({ studentHtml: stu, teacherHtml: tea, customCss: css })]).size;
       if (estBytes > 1024 * 1024) {
-        showToast("⚠️ 超過 Firestore 1 MiB 上限，請移除大型內嵌圖片後再儲存");
+        showToast("⚠️ 超過 1 MiB 建議上限，請移除大型內嵌圖片後再儲存");
         return;
       }
       try {
-        await setDoc(doc(fs, "worksheets", songId), payload, { merge: true });
+        await update(ref(db, `scienceSongs/_worksheets/${songId}`), payload);
         const label = mode === "student" ? "學生版" : (mode === "teacher" ? "教師版" : "雙版本");
-        showToast(`✅ 已儲存${label}學習單至 Firestore！`);
+        showToast(`✅ 已儲存${label}學習單至雲端！`);
         const metaEl = document.getElementById("ws-meta-status");
         if (metaEl) metaEl.textContent = `最後更新：剛剛（${new Date().toLocaleTimeString("zh-TW")}）`;
       } catch (err) {
-        showToast("儲存失敗（請確認 Firestore 規則已發布）：" + err.message);
+        showToast("儲存失敗（請確認管理員帳號登入與網路連線）：" + err.message);
       }
     }
 
