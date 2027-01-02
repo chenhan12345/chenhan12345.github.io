@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>理化點歌機｜學習單列印</title>
+  <link rel="stylesheet" href="assets/worksheet-print.css" />
+  <style>
+    /* 螢幕專用頂部控制列（列印時由 .no-print 完全隱藏） */
+    .ws-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 253, 250, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e2ddd4;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ws-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ws-toolbar-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #1e4d3b;
+    }
+    .ws-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ws-btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 6px 14px;
+      border: 1px solid #cfdcd5;
+      background: #ffffff;
+      color: #1f2933;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s, border-color 0.12s, background 0.12s;
+    }
+    .ws-btn:hover {
+      border-color: #3b9b74;
+      transform: translateY(-1px);
+    }
+    .ws-btn.active {
+      background: #e6f6ef;
+      border-color: #3b9b74;
+      color: #1e4d3b;
+    }
+    .ws-btn.primary {
+      background: #3b9b74;
+      border-color: #3b9b74;
+      color: #ffffff;
+    }
+    .ws-btn.primary:hover {
+      background: #2e805e;
+    }
+    .ws-status {
+      max-width: 210mm;
+      margin: 10px auto 0;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #fff8e6;
+      border: 1px solid #f0d59b;
+      color: #7c4d00;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .ws-empty {
+      text-align: center;
+      padding: 48px 18px;
+      color: #64748b;
+      font-size: 1rem;
+    }
+    .ws-empty strong {
+      display: block;
+      font-size: 1.15rem;
+      color: #1e4d3b;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 螢幕專用控制列（列印時隱藏） -->
+  <nav class="ws-toolbar no-print" aria-label="學習單列印控制列">
+    <div class="ws-toolbar-left">
+      <a href="./" class="ws-btn">← 返回理化點歌機</a>
+      <span id="toolbar-song-title" class="ws-toolbar-title">📄 學習單載入中…</span>
+    </div>
+    <div class="ws-toolbar-actions">
+      <a id="tab-student" href="#" class="ws-btn">📄 學生版</a>
+      <a id="tab-teacher" href="#" class="ws-btn">📝 教師版（含解答）</a>
+      <button id="btn-print" type="button" class="ws-btn primary">🖨️ 列印／存 PDF</button>
+    </div>
+  </nav>
+
+  <div id="ws-notice" class="ws-status no-print" style="display:none;"></div>
+
+  <!-- 單頁 A4 學習單（唯一列印區域，無外層重複頁尾） -->
+  <main id="ws-sheet" class="ws-a4">
+    <header class="ws-hd">
+      <div class="ws-hd-top">
+        <h1 id="ws-title" class="ws-hd-title">學習單載入中…</h1>
+        <span id="ws-badge" class="ws-hd-badge">學生版</span>
+      </div>
+      <div class="ws-hd-meta">
+        <span id="ws-unit">理化歌謠同步學習單</span>
+        <div id="ws-student-fields" class="ws-hd-fields">
+          <span class="ws-hd-field">班級：<span class="ws-hd-line"></span></span>
+          <span class="ws-hd-field">座號：<span class="ws-hd-line"></span></span>
+          <span class="ws-hd-field">姓名：<span class="ws-hd-line wide"></span></span>
+        </div>
+      </div>
+    </header>
+
+    <div id="ws-body" class="ws-body">
+      <div class="ws-empty">⏳ 正在載入學習單內容…</div>
+    </div>
+
+    <footer class="ws-sheet-footer">
+      <div>由 <strong>大墩國中 Hank 老師</strong> 設計製作 · 採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>（非營利教學免費；補教／商業使用請先<a href="mailto:chartan12345@ddjh.tc.edu.tw">來信告知授權</a>）</div>
+      <a href="https://chenhan12345.github.io/" target="_blank" rel="noopener">Hank 老師數位資源站</a>
+    </footer>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDtsAIK97o-Z3twulL0LKMhFYkcKrjbtGo",
+      authDomain: "ddjh-game-lobby.firebaseapp.com",
+      databaseURL: "https://ddjh-game-lobby-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ddjh-game-lobby",
+      storageBucket: "ddjh-game-lobby.firebasestorage.app",
+      messagingSenderId: "946925280740",
+      appId: "1:946925280740:web:db4421862c13c477fd3bf1"
+    };
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const rtdb = getDatabase(app);
+    const fs = getFirestore(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const songId = (params.get("songId") || "").trim();
+    const mode = params.get("mode") === "teacher" ? "teacher" : "student";
+    const autoPrint = params.get("autoprint") === "1";
+
+    const isTeacher = mode === "teacher";
+    const badgeEl = document.getElementById("ws-badge");
+    badgeEl.textContent = isTeacher ? "教師版（含解答）" : "學生版";
+    badgeEl.classList.toggle("is-teacher", isTeacher);
+    document.getElementById("ws-student-fields").style.display = isTeacher ? "none" : "flex";
+
+    const qBase = songId ? `?songId=${encodeURIComponent(songId)}` : "?";
+    const sep = songId ? "&" : "";
+    const tabStudent = document.getElementById("tab-student");
+    const tabTeacher = document.getElementById("tab-teacher");
+    tabStudent.href = `print.html${qBase}${sep}mode=student`;
+    tabTeacher.href = `print.html${qBase}${sep}mode=teacher`;
+    tabStudent.classList.toggle("active", !isTeacher);
+    tabTeacher.classList.toggle("active", isTeacher);
+
+    document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+    function showNotice(msg) {
+      const el = document.getElementById("ws-notice");
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    function applyCustomCss(cssText) {
+      const old = document.getElementById("ws-custom-css");
+      if (old) old.remove();
+      const trimmed = String(cssText || "").trim();
+      if (!trimmed) return;
+      const st = document.createElement("style");
+      st.id = "ws-custom-css";
+      st.textContent = trimmed;
+      document.head.appendChild(st);
+    }
+
+    function injectContent(rawHtml) {
+      const bodyEl = document.getElementById("ws-body");
+      const html = String(rawHtml || "").trim();
+      if (!html) {
+        bodyEl.innerHTML = `<div class="ws-empty"><strong>此歌曲尚未建立${isTeacher ? "教師版" : "學生版"}學習單</strong>請老師登入「理化點歌機 → 老師後台 → 學習單」匯入 <code>.html</code> 並儲存後再列印。</div>`;
+        return false;
+      }
+      // 若貼入內容自帶 .ws-a4 外框，避免重複嵌套
+      const tpl = document.createElement("template");
+      tpl.innerHTML = html;
+      const outerA4 = tpl.content.querySelector(".ws-a4");
+      if (outerA4) {
+        const innerBody = outerA4.querySelector(".ws-body");
+        if (innerBody) {
+          bodyEl.innerHTML = innerBody.innerHTML;
+        } else {
+          outerA4.querySelectorAll(".ws-hd, .ws-sheet-footer, footer, .no-print").forEach(el => el.remove());
+          bodyEl.innerHTML = outerA4.innerHTML;
+        }
+      } else {
+        bodyEl.innerHTML = html;
+      }
+      return true;
+    }
+
+    async function loadWorksheet() {
+      const titleEl = document.getElementById("ws-title");
+      const tbTitle = document.getElementById("toolbar-song-title");
+      const unitEl = document.getElementById("ws-unit");
+
+      if (!songId) {
+        titleEl.textContent = "未指定歌曲";
+        tbTitle.textContent = "未指定 songId";
+        document.getElementById("ws-body").innerHTML = `<div class="ws-empty"><strong>請由理化點歌機選擇歌曲後開啟學習單</strong>老師可於後台「學習單」分頁匯入 <code>.html</code> 並儲存。</div>`;
+        return;
+      }
+
+      let songTitle = "理化學習單";
+      let songUnit = "理化歌謠同步學習單";
+      try {
+        const songSnap = await get(ref(rtdb, `scienceSongs/${songId}`));
+        if (songSnap.exists()) {
+          const sv = songSnap.val() || {};
+          if (sv.title) songTitle = String(sv.title);
+          if (sv.unit) songUnit = String(sv.unit);
+        }
+      } catch (err) {
+        console.warn("[RTDB song read]", err);
+      }
+
+      document.title = `${songTitle}｜${isTeacher ? "教師版" : "學生版"}學習單`;
+      titleEl.textContent = songTitle;
+      tbTitle.textContent = `📄 ${songTitle}`;
+      unitEl.textContent = songUnit;
+
+      try {
+        const wsSnap = await getDoc(doc(fs, "worksheets", songId));
+        if (!wsSnap.exists()) {
+          injectContent("");
+          showNotice("雲端 Firestore 尚無此歌曲的學習單資料，請老師於後台「學習單」分頁匯入 .html 並儲存。");
+          return;
+        }
+        const data = wsSnap.data() || {};
+        applyCustomCss(data.customCss);
+        const ok = injectContent(isTeacher ? data.teacherHtml : data.studentHtml);
+        if (ok && autoPrint) setTimeout(() => window.print(), 400);
+      } catch (err) {
+        console.error("[Firestore worksheet read]", err);
+        document.getElementById("ws-body").innerHTML = `<div class="ws-empty"><strong>讀取學習單失敗</strong>請確認網路連線或 Firestore <code>worksheets</code> 讀取權限設定。<br/><small>${String(err?.message || "")}</small></div>`;
+      }
+    }
+
+    loadWorksheet();
+  </script>
+</body>
+</html>
