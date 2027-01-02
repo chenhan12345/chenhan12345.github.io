@@ -284,6 +284,20 @@ p.ws-key strong,
 }
 
 /* ================= 簡答題虛線填答空間 ================= */
+.ws-blank {
+  display: inline-block;
+  min-width: 4.5em;
+  border-bottom: 1.35px solid #1f2933;
+  margin: 0 3px;
+  height: 1.15em;
+  vertical-align: -2px;
+}
+
+.ws-blank-sm { min-width: 3em; }
+.ws-blank-md { min-width: 5.8em; }
+.ws-blank-lg { min-width: 8.5em; }
+.ws-blank-xl { min-width: 11em; }
+
 .ws-line {
   height: 54px;
   border-bottom: 1.5px dashed #94a3b8;
@@ -446,6 +460,10 @@ p.ws-key strong,
   p.ws-key strong,
   .ws-key.block strong {
     color: #000000 !important;
+  }
+
+  .ws-blank {
+    border-bottom: 1.25px solid #000000 !important;
   }
 
   .ws-line {
