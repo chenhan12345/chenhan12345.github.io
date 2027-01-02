@@ -124,6 +124,18 @@
       background: var(--primary); color: #fff; font-weight: 900; font-size: 0.8rem;
       display: flex; align-items: center; justify-content: center; margin-top: 2px;
     }
+    .cls-tbl {
+      width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem;
+    }
+    .cls-tbl th, .cls-tbl td {
+      border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: middle;
+    }
+    .cls-tbl th {
+      background: var(--primary-soft); color: var(--primary-dark); font-weight: 800;
+    }
+    .cls-tbl code {
+      background: var(--surface-2); padding: 1px 5px; border-radius: 5px; font-size: 0.82rem;
+    }
     footer {
       text-align: center; padding: 20px 16px 32px;
       color: var(--muted); font-size: 13px; line-height: 1.8;
@@ -165,11 +177,12 @@
   <main class="wrap">
     <section class="hero">
       <h1>🎵 理化點歌機｜SCIENCE JUKEBOX</h1>
-      <p>免登入即可聽歌背理化！整合 <strong>YouTube MV 播放</strong>、<strong>同步 SRT 歌詞時間軸</strong>、<strong>自動螢光考點詞</strong> 與 <strong>依分類／自選歌單巡迴播放</strong>，適合課堂投影或段考前反覆練唱。</p>
+      <p>免登入即可聽歌背理化！整合 <strong>YouTube MV 播放</strong>、<strong>同步 SRT 歌詞時間軸</strong>、<strong>依分類／自選歌單巡迴播放</strong> 與 <strong>A4 配套學習單（學生版＋教師版）列印</strong>，適合課堂投影與段考前高效複習。</p>
       <div class="hero-tags">
         <span class="hero-tag">免登入直接聽</span>
         <span class="hero-tag">SRT 同步歌詞</span>
         <span class="hero-tag">分類＆自選巡迴歌單</span>
+        <span class="hero-tag">A4 配套學習單列印</span>
         <span class="hero-tag">0.75x–1.25x 倍速</span>
         <span class="hero-tag">段落循環練唱</span>
       </div>
@@ -180,8 +193,8 @@
       <h2>🗺️ 一、介面配置一目了然</h2>
       <p class="sub-desc">採用「左側控制＋右側主舞台」設計，看影片時下方歌詞只會在獨立框內捲動，不會把整個畫面拉走。</p>
       <div class="svg-frame">
-        <svg viewBox="0 0 820 380" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, Microsoft JhengHei, sans-serif">
-          <rect x="4" y="4" width="812" height="372" rx="14" fill="#ffffff" stroke="#e5d7df" stroke-width="2"/>
+        <svg viewBox="0 0 820 432" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, Microsoft JhengHei, sans-serif">
+          <rect x="4" y="4" width="812" height="424" rx="14" fill="#ffffff" stroke="#e5d7df" stroke-width="2"/>
           <!-- 頂部列 -->
           <rect x="16" y="14" width="788" height="38" rx="10" fill="#fdf2f6" stroke="#ecd6e0"/>
           <text x="28" y="38" font-size="13" font-weight="800" fill="#3f3347">🎵 理化點歌機</text>
@@ -191,7 +204,7 @@
           <text x="670" y="37" font-size="11" fill="#257554" font-weight="700">🎨 配色 · 📖 · ⚙️後台</text>
 
           <!-- 左側控制欄 -->
-          <rect x="16" y="62" width="215" height="300" rx="12" fill="#fffaf7" stroke="#ecd6e0"/>
+          <rect x="16" y="62" width="215" height="352" rx="12" fill="#fffaf7" stroke="#ecd6e0"/>
           <text x="28" y="84" font-size="12" font-weight="800" fill="#257554">① 歌曲與歌單切換</text>
           <rect x="28" y="92" width="90" height="20" rx="10" fill="#3b9b74"/>
           <text x="38" y="106" font-size="10" fill="#fff" font-weight="700">📂 依分類歌單</text>
@@ -244,15 +257,23 @@
           <rect x="615" y="236" width="175" height="8" rx="4" fill="#ece7e1"/>
           <rect x="615" y="236" width="64" height="8" rx="4" fill="#3b9b74"/>
 
+          <!-- 配套學習單列印區塊（新） -->
+          <rect x="242" y="270" width="562" height="44" rx="10" fill="#eef9f4" stroke="#9fd3bc" stroke-width="1.5"/>
+          <text x="256" y="297" font-size="11.5" font-weight="800" fill="#1e4d3b">📝 配套學習單（A4 單頁列印／存 PDF）</text>
+          <rect x="546" y="279" width="118" height="26" rx="8" fill="#3b9b74"/>
+          <text x="559" y="296" font-size="10.5" fill="#fff" font-weight="800">📄 學生版學習單</text>
+          <rect x="672" y="279" width="118" height="26" rx="8" fill="#fff7f9" stroke="#e17497" stroke-width="1.4"/>
+          <text x="687" y="296" font-size="10.5" fill="#9f1239" font-weight="800">📝 教師版解答</text>
+
           <!-- 下方 SRT 時間軸 -->
-          <rect x="242" y="270" width="562" height="92" rx="12" fill="#ffffff" stroke="#ecd6e0"/>
-          <text x="256" y="290" font-size="11.5" font-weight="800" fill="#3f3347">🎼 同步 SRT 歌詞時間軸（獨立內部捲動，不拉動整頁）</text>
-          <rect x="652" y="277" width="138" height="20" rx="10" fill="#e6f6ef" stroke="#3b9b74"/>
-          <text x="662" y="291" font-size="10" fill="#257554" font-weight="700">📌 歌詞內部跟隨：開</text>
-          <rect x="256" y="302" width="534" height="24" rx="7" fill="#e6f6ef"/>
-          <text x="266" y="318" font-size="11" fill="#257554" font-weight="700">00:12 ｜ 第 1 句 ｜ 點擊任一句歌詞即可直接跳轉該秒數</text>
-          <rect x="256" y="330" width="534" height="22" rx="7" fill="#faf8f6"/>
-          <text x="266" y="345" font-size="11" fill="#7a6984">00:18 ｜ 第 2 句 ｜ 螢光考點詞會自動反白標示</text>
+          <rect x="242" y="322" width="562" height="92" rx="12" fill="#ffffff" stroke="#ecd6e0"/>
+          <text x="256" y="342" font-size="11.5" font-weight="800" fill="#3f3347">🎼 同步 SRT 歌詞時間軸（獨立內部捲動，不拉動整頁）</text>
+          <rect x="652" y="329" width="138" height="20" rx="10" fill="#e6f6ef" stroke="#3b9b74"/>
+          <text x="662" y="343" font-size="10" fill="#257554" font-weight="700">📌 歌詞內部跟隨：開</text>
+          <rect x="256" y="354" width="534" height="24" rx="7" fill="#e6f6ef"/>
+          <text x="266" y="370" font-size="11" fill="#257554" font-weight="700">00:12 ｜ 第 1 句 ｜ 點擊任一句歌詞即可直接跳轉該秒數</text>
+          <rect x="256" y="382" width="534" height="22" rx="7" fill="#faf8f6"/>
+          <text x="266" y="397" font-size="11" fill="#7a6984">00:18 ｜ 第 2 句 ｜ 螢光考點詞會自動反白標示</text>
         </svg>
       </div>
     </section>
@@ -327,9 +348,28 @@
       </div>
     </section>
 
-    <!-- 四、高效複習小技巧 -->
+    <!-- 四、配套學習單與 A4 單頁列印 -->
     <section class="card">
-      <h2>✨ 四、高效複習小技巧</h2>
+      <h2>📝 四、配套學習單與 A4 單頁列印（新功能）</h2>
+      <p class="sub-desc">位於「播放控制列」與「同步 SRT 歌詞時間軸」中間，免登入即可直接開啟當首歌曲的學生版與教師版學習單，手機也能完整閱讀不裁切。</p>
+      <div class="grid-2">
+        <div class="mini-box">
+          <strong>📄 學生版學習單（實心綠鈕）</strong>
+          <p>內建清晰填空底線（<code>.ws-blank</code>）與簡答題虛線作答區（<code>.ws-line</code> / <code>.ws-line-sm</code>），抬頭自動帶入歌名與「班級／座號／姓名」欄位（不顯示校名）。</p>
+        </div>
+        <div class="mini-box">
+          <strong>📝 教師版解答（玫瑰框鈕）</strong>
+          <p>填空答案以醒目紅字＋底線顯示（<code>&lt;strong class="ws-ans"&gt;</code>），簡答題附上靠左對齊的參考解析卡片（<code>.ws-key</code>），黑白列印時自動轉成高對比粗體黑字。</p>
+        </div>
+      </div>
+      <div class="callout">
+        🖨️ <strong>單頁 A4 列印／存 PDF：</strong>點擊按鈕會開啟獨立列印頁（<code>print.html</code>），按右上角「<strong>🖨️ 列印／存 PDF</strong>」時會自動隱藏外層控制列（<code>.no-print</code>），僅保留單頁 A4 學習單與底部 CC BY-NC-SA 4.0 授權頁尾；即時徽章也會顯示該曲目是否已上架學習單。
+      </div>
+    </section>
+
+    <!-- 五、高效複習小技巧 -->
+    <section class="card">
+      <h2>✨ 五、高效複習小技巧</h2>
       <div class="grid-2">
         <div class="mini-box">
           <strong>🎯 點歌詞跳轉 ＆ 空白鍵控制</strong>
@@ -350,16 +390,35 @@
       </div>
     </section>
 
-    <!-- 五、老師雲端後台上架指南 -->
+    <!-- 六、老師雲端後台上架指南 -->
     <section class="card">
-      <h2>⚙️ 五、老師雲端後台上架指南（授課教師專用）</h2>
-      <p class="sub-desc">學生端免登入即可使用；教師可透過右上角「⚙️ 老師後台」登入授權管理員 Google 帳號直接線上維護歌單。</p>
+      <h2>⚙️ 六、老師雲端後台上架指南（授課教師專用）</h2>
+      <p class="sub-desc">學生端免登入即可使用；教師可透過右上角「⚙️ 老師後台」登入授權管理員 Google 帳號，直接線上維護歌單與配套學習單。</p>
       <ul class="step-list">
-        <li><span class="step-num">1</span><div><strong>Google 管理員登入：</strong>點右上角「⚙️ 老師後台」並以授權的管理員帳號登入後，即可新增、編輯、上下調整順序或刪除歌曲。</div></li>
+        <li><span class="step-num">1</span><div><strong>Google 管理員登入：</strong>點右上角「⚙️ 老師後台」並以授權的管理員帳號登入後，即可切換「🎵 歌曲管理」與「📄 學習單」兩個分頁。</div></li>
         <li><span class="step-num">2</span><div><strong>選章節自動帶入圖示與配色：</strong>從「章節分類」選擇國二上～國三下對應單元，系統會自動匹配 13 款理化專屬 SVG 圖示與卡片漸層。</div></li>
         <li><span class="step-num">3</span><div><strong>標籤膠囊考點詞編輯器：</strong>每個螢光考點詞以自動換行的標籤呈現，點 <code>×</code> 即可刪除；下方輸入欄支援用逗號貼上多個新詞並按 <code>Enter</code> 新增，亦可切換「批次文字編輯」。</div></li>
         <li><span class="step-num">4</span><div><strong>上傳 .srt 字幕：</strong>拖曳或貼上 <code>.srt</code> 時間軸字幕後點「☁️ 發布／儲存至雲端」，所有學生重新整理即可同步收看。</div></li>
+        <li><span class="step-num">5</span><div><strong>📄 學習單分頁（.html 一鍵匯入與即時 A4 預覽）：</strong>直接選擇既有歌曲（沿用歌名免重填標題），於學生版／教師版分頁點擊或拖曳匯入 <code>.html</code> 檔——系統會自動去除外層重複的 <code>&lt;style&gt;</code>、<code>&lt;script&gt;</code>、<code>.no-print</code> 與 <code>&lt;footer&gt;</code>，統一套用共用 <code>assets/worksheet-print.css</code>。支援即時 A4 預覽、單版本或雙版本儲存（同步寫入雲端 Realtime Database，免額外設定；單份建議控制在 1 MiB 以內）。</div></li>
       </ul>
+
+      <h3 style="font-size:1rem;font-weight:900;color:var(--primary-dark);margin:16px 0 4px;">📐 學習單共用 CSS Class 對照表（維護／AI 生成必備）</h3>
+      <p class="sub-desc" style="margin-bottom:6px;">匯入或用 AI 製作學習單時，請沿用以下固定 Class，即可 100% 對齊 <code>assets/worksheet-print.css</code>：</p>
+      <div style="overflow-x:auto;">
+        <table class="cls-tbl">
+          <thead><tr><th style="width:24%;">用途</th><th style="width:42%;">建議 HTML 寫法</th><th>顯示與列印效果</th></tr></thead>
+          <tbody>
+            <tr><td>大題區塊與標題</td><td><code>&lt;section class="ws-sec"&gt;&lt;h2&gt;…&lt;/h2&gt;</code></td><td>防斷頁卡片＋薄荷綠左框標題（列印轉黑白）</td></tr>
+            <tr><td>有序清單</td><td><code>&lt;ol class="ws-ol"&gt;&lt;li&gt;…&lt;/li&gt;&lt;/ol&gt;</code></td><td>舒適行高與左側縮排</td></tr>
+            <tr><td>學生版填空底線</td><td><code>&lt;span class="ws-blank"&gt;&lt;/span&gt;</code></td><td>寬度可選 <code>ws-blank-sm / md / lg / xl</code></td></tr>
+            <tr><td>教師版填空答案</td><td><code>&lt;strong class="ws-ans"&gt;答案&lt;/strong&gt;</code></td><td>螢幕紅字＋底線；列印轉粗體黑字</td></tr>
+            <tr><td>比較／整理表格</td><td><code>&lt;table class="ws-tbl"&gt;…&lt;/table&gt;</code></td><td>舒適書寫格位；手機可橫向滑動</td></tr>
+            <tr><td>簡答題幹</td><td><code>&lt;p class="ws-q"&gt;1. 題目…&lt;/p&gt;</code></td><td>加粗區分題目與作答區</td></tr>
+            <tr><td>學生版簡答虛線區</td><td><code>&lt;div class="ws-line"&gt;&lt;/div&gt;</code></td><td>標準 2 行；另有 <code>ws-line-sm</code>（短）、<code>ws-line-lg</code>（長）</td></tr>
+            <tr><td>教師版簡答解析</td><td><code>&lt;div class="ws-key"&gt;…&lt;/div&gt;</code></td><td>靠左柔紅左框解析卡（列印轉黑白）</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </main>
 
