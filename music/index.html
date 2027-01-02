@@ -1097,6 +1097,40 @@
     .ws-preview-frame {
       width: 100%; height: 420px; border: none; display: block; background: #edeae4;
     }
+    .ws-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; padding: 12px 16px;
+      background: linear-gradient(135deg, var(--primary-soft), #fffdf9);
+      border: 1px solid var(--border);
+    }
+    .ws-strip-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ws-strip-title { font-size: 13.5px; font-weight: 800; color: var(--primary-dark); }
+    .ws-strip-badge {
+      font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+      background: #fff; border: 1px solid var(--border); color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .ws-strip-badge.ready {
+      background: #e6f6ef; border-color: var(--primary); color: var(--primary-dark);
+    }
+    .ws-strip-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ws-strip-btn {
+      padding: 7px 14px; border-radius: 10px; font-size: 13px; font-weight: 800;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+      white-space: nowrap; transition: transform 0.12s, filter 0.12s, border-color 0.12s;
+    }
+    .ws-strip-btn:hover { transform: translateY(-1px); filter: brightness(0.97); }
+    .ws-strip-btn.student {
+      background: var(--primary); color: #fff; border: 1.5px solid var(--primary);
+    }
+    .ws-strip-btn.teacher {
+      background: #fff7f9; color: #9f1239; border: 1.5px solid #e17497;
+    }
+    .ws-strip-btn.is-empty { opacity: 0.62; }
+    @media (max-width: 560px) {
+      .ws-strip-actions { width: 100%; }
+      .ws-strip-btn { flex: 1; justify-content: center; }
+    }
     @media print { .no-print { display: none !important; } }
   </style>
 </head>
@@ -1230,11 +1264,7 @@
             <div id="video-col" class="video-col">
               <div class="video-toolbar">
                 <span style="font-size:12px;font-weight:700;color:var(--primary-dark);">▶ YouTube MV 同步播放</span>
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                  <a id="btn-open-ws-student" class="pill-btn" href="print.html?mode=student" target="_blank" rel="noopener" style="font-size:11px;padding:3px 9px;">📄 列印學習單</a>
-                  <a id="btn-open-ws-teacher" class="pill-btn" href="print.html?mode=teacher" target="_blank" rel="noopener" style="font-size:11px;padding:3px 9px;display:none;">📝 教師版解答</a>
-                  <span style="font-size:11px;color:var(--text-muted);" id="video-hint">載入中...</span>
-                </div>
+                <span style="font-size:11px;color:var(--text-muted);" id="video-hint">載入中...</span>
               </div>
 
               <div id="video-frame" class="video-frame"></div>
@@ -1282,6 +1312,18 @@
             <div id="seek-fill" class="seek-fill"></div>
           </div>
           <span class="shortcut-hint">空白鍵播放・點擊下方歌詞可跳轉</span>
+        </section>
+
+        <!-- 配套學習單列印區塊（學生版＋教師版同時呈現） -->
+        <section id="ws-print-strip" class="panel ws-strip" style="margin-bottom:16px;">
+          <div class="ws-strip-info">
+            <span class="ws-strip-title">📝 配套學習單（A4 單頁列印／存 PDF）</span>
+            <span id="ws-strip-status" class="ws-strip-badge">載入中…</span>
+          </div>
+          <div class="ws-strip-actions">
+            <a id="btn-open-ws-student" class="ws-strip-btn student" href="print.html?mode=student" target="_blank" rel="noopener">📄 學生版學習單</a>
+            <a id="btn-open-ws-teacher" class="ws-strip-btn teacher" href="print.html?mode=teacher" target="_blank" rel="noopener">📝 教師版解答</a>
+          </div>
         </section>
 
         <!-- 下方同步 SRT 歌詞時間軸 -->
@@ -2505,6 +2547,7 @@
         if (snap.exists()) {
           isCloudLoaded = true;
           const val = snap.val() || {};
+          WORKSHEETS_MAP = (val._worksheets && typeof val._worksheets === "object") ? val._worksheets : {};
           SONGS_DATA = Object.entries(val)
             .filter(([k]) => k !== "_worksheets")
             .map(([k, v]) => normalizeSong(v, k))
@@ -2514,6 +2557,7 @@
           }
         } else {
           isCloudLoaded = false;
+          WORKSHEETS_MAP = {};
           SONGS_DATA = [];
           state.currentSongId = "";
         }
@@ -2556,13 +2600,9 @@
         document.getElementById("admin-user-label").textContent = "✅ 老師已登入（管理員權限）";
         renderAdminSongList();
         populateWsSongSelect();
-        const tLink = document.getElementById("btn-open-ws-teacher");
-        if (tLink) tLink.style.display = "inline-flex";
       } else {
         gate.style.display = "block";
         body.style.display = "none";
-        const tLink = document.getElementById("btn-open-ws-teacher");
-        if (tLink) tLink.style.display = "none";
         if (user && !user.isAnonymous) {
           msg.style.display = "block";
           msg.textContent = "目前帳號無管理權限，請改用授權的老師管理員帳號登入";
@@ -2852,6 +2892,7 @@
     // =========================================================
     // 學習單管理模組（Realtime Database scienceSongs/_worksheets/{songId} · 支援 .html 檔案匯入）
     // =========================================================
+    let WORKSHEETS_MAP = {};
     let wsActiveMode = "student";
     let wsPreviewTimer = null;
 
@@ -2920,8 +2961,30 @@
       const song = getSong();
       const sBtn = document.getElementById("btn-open-ws-student");
       const tBtn = document.getElementById("btn-open-ws-teacher");
+      const stEl = document.getElementById("ws-strip-status");
       if (sBtn) sBtn.href = song?.id ? `print.html?songId=${encodeURIComponent(song.id)}&mode=student` : "print.html?mode=student";
       if (tBtn) tBtn.href = song?.id ? `print.html?songId=${encodeURIComponent(song.id)}&mode=teacher` : "print.html?mode=teacher";
+
+      const ws = song?.id ? WORKSHEETS_MAP[song.id] : null;
+      const hasStu = Boolean(String(ws?.studentHtml || "").trim());
+      const hasTea = Boolean(String(ws?.teacherHtml || "").trim());
+      if (sBtn) sBtn.classList.toggle("is-empty", hasReceivedCloudSnapshot && !hasStu);
+      if (tBtn) tBtn.classList.toggle("is-empty", hasReceivedCloudSnapshot && !hasTea);
+      if (stEl) {
+        if (!hasReceivedCloudSnapshot) {
+          stEl.textContent = "載入中…";
+          stEl.classList.remove("ready");
+        } else if (hasStu && hasTea) {
+          stEl.textContent = "✅ 學生／教師版已就緒";
+          stEl.classList.add("ready");
+        } else if (hasStu || hasTea) {
+          stEl.textContent = hasStu ? "✅ 已提供學生版" : "✅ 已提供教師版";
+          stEl.classList.add("ready");
+        } else {
+          stEl.textContent = "尚未上傳學習單";
+          stEl.classList.remove("ready");
+        }
+      }
     }
 
     function getSelectedWsSong() {
