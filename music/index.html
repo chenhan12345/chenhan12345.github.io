@@ -1062,6 +1062,42 @@
       border-color: var(--primary);
     }
     .queue-badge { font-size: 11.5px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+    .admin-tabs {
+      display: flex; gap: 6px; border-bottom: 1.5px solid var(--border); padding-bottom: 8px; flex-wrap: wrap;
+    }
+    .admin-tab-btn {
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      background: var(--bg-subtle); color: var(--text-sub); border: 1px solid var(--border);
+      cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .admin-tab-btn.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .ws-admin-card {
+      background: var(--bg-page); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .ws-ver-tabs { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .ws-ver-tab {
+      padding: 5px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      background: #fff; color: var(--text-sub); border: 1px solid var(--border); cursor: pointer;
+    }
+    .ws-ver-tab.active {
+      background: var(--primary-soft); color: var(--primary-dark); border-color: var(--primary);
+    }
+    .ws-size-bar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+      background: #fff8e6; border: 1px solid #f0d59b; border-radius: 8px; padding: 6px 10px;
+      font-size: 11.5px; color: #7c4d00; font-weight: 600;
+    }
+    .ws-size-bar.danger { background: #fff1f2; border-color: #fda4af; color: #9f1239; }
+    .ws-preview-wrap {
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #edeae4;
+    }
+    .ws-preview-frame {
+      width: 100%; height: 420px; border: none; display: block; background: #edeae4;
+    }
+    @media print { .no-print { display: none !important; } }
   </style>
 </head>
 <body data-theme="macaron">
@@ -1194,7 +1230,11 @@
             <div id="video-col" class="video-col">
               <div class="video-toolbar">
                 <span style="font-size:12px;font-weight:700;color:var(--primary-dark);">▶ YouTube MV 同步播放</span>
-                <span style="font-size:11px;color:var(--text-muted);" id="video-hint">載入中...</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <a id="btn-open-ws-student" class="pill-btn" href="print.html?mode=student" target="_blank" rel="noopener" style="font-size:11px;padding:3px 9px;">📄 列印學習單</a>
+                  <a id="btn-open-ws-teacher" class="pill-btn" href="print.html?mode=teacher" target="_blank" rel="noopener" style="font-size:11px;padding:3px 9px;display:none;">📝 教師版解答</a>
+                  <span style="font-size:11px;color:var(--text-muted);" id="video-hint">載入中...</span>
+                </div>
               </div>
 
               <div id="video-frame" class="video-frame"></div>
@@ -1280,7 +1320,7 @@
        老師後台彈窗（Firebase Google 驗證 ＋ 歌曲 CRUD ＋ .srt 上傳）
        ========================================================= -->
   <div id="admin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="admin-title">
-    <div class="modal-box" style="max-width:640px;">
+    <div class="modal-box" style="max-width:860px;width:96%;">
       <div class="modal-head">
         <h2 id="admin-title" class="modal-title">⚙️ 理化點歌機｜老師管理後台</h2>
         <button id="btn-close-admin" type="button" style="font-size:18px;color:var(--text-muted);">✕</button>
@@ -1307,6 +1347,12 @@
           </div>
         </div>
 
+        <div class="admin-tabs">
+          <button id="admin-tab-songs" class="admin-tab-btn active" type="button">🎵 歌曲管理</button>
+          <button id="admin-tab-worksheet" class="admin-tab-btn" type="button">📄 學習單</button>
+        </div>
+
+        <div id="admin-view-songs" style="display:flex;flex-direction:column;gap:14px;">
         <!-- 歌曲管理列表 -->
         <div style="border:1px solid var(--border);border-radius:10px;padding:10px;max-height:190px;overflow-y:auto;background:var(--bg-page);">
           <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:var(--text-main);">雲端歌曲列表（點 ✏️ 編輯 / ⬆️⬇️ 調整順序）</div>
@@ -1439,6 +1485,72 @@
             <button id="btn-publish-song" class="btn-play-main" type="button">☁️ 發布／儲存至雲端</button>
           </div>
         </div>
+        </div><!-- /#admin-view-songs -->
+
+        <!-- 學習單管理分頁（Firestore worksheets/{songId}） -->
+        <div id="admin-view-worksheet" style="display:none;flex-direction:column;gap:12px;">
+          <div class="ws-admin-card">
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+              <div class="form-group" style="flex:1;min-width:220px;margin:0;">
+                <label class="form-label" for="ws-song-select">選擇歌曲（直接沿用歌名作為學習單標題，不另設標題欄）</label>
+                <select id="ws-song-select" class="form-input"></select>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <a id="btn-ws-print-student" class="pill-btn" href="print.html?mode=student" target="_blank" rel="noopener">🖨️ 學生版列印</a>
+                <a id="btn-ws-print-teacher" class="pill-btn" href="print.html?mode=teacher" target="_blank" rel="noopener">🖨️ 教師版列印</a>
+              </div>
+            </div>
+
+            <div class="ws-ver-tabs">
+              <button id="ws-tab-student" class="ws-ver-tab active" type="button">📄 學生版 HTML (studentHtml)</button>
+              <button id="ws-tab-teacher" class="ws-ver-tab" type="button">📝 教師版 HTML (teacherHtml)</button>
+              <span id="ws-meta-status" style="margin-left:auto;font-size:11.5px;color:var(--text-muted);"></span>
+            </div>
+
+            <div id="ws-pane-student" class="form-group" style="margin:0;">
+              <label class="srt-dropzone" id="ws-stu-dropzone" style="cursor:pointer;margin-bottom:6px;display:block;">
+                <input id="ws-stu-file" type="file" accept=".html,.htm,.txt" style="display:none;" />
+                <span id="ws-stu-file-status">📂 點擊或拖曳匯入學生版 .html 檔案（自動去除外層重複樣式與頁尾）</span>
+              </label>
+              <textarea id="ws-student-html" class="form-input" rows="8" style="font-family:var(--font-mono);font-size:12px;"
+                placeholder="匯入 .html 或直接貼上學生版 HTML 內文（免附帶 CSS，系統自動套用 assets/worksheet-print.css 的 .ws-sec / .ws-tbl / .ws-ans）"></textarea>
+            </div>
+
+            <div id="ws-pane-teacher" class="form-group" style="margin:0;display:none;">
+              <label class="srt-dropzone" id="ws-tea-dropzone" style="cursor:pointer;margin-bottom:6px;display:block;">
+                <input id="ws-tea-file" type="file" accept=".html,.htm,.txt" style="display:none;" />
+                <span id="ws-tea-file-status">📂 點擊或拖曳匯入教師版 .html 檔案（自動去除外層重複樣式與頁尾）</span>
+              </label>
+              <textarea id="ws-teacher-html" class="form-input" rows="8" style="font-family:var(--font-mono);font-size:12px;"
+                placeholder="匯入 .html 或直接貼上教師版 HTML 內文（免附帶 CSS，解答請使用 .ws-key）"></textarea>
+            </div>
+
+            <details style="font-size:12px;color:var(--text-sub);">
+              <summary style="cursor:pointer;font-weight:700;">🎨 選填微調樣式 (customCss，一般免填)</summary>
+              <textarea id="ws-custom-css" class="form-input" rows="3" style="margin-top:6px;font-family:var(--font-mono);font-size:12px;"
+                placeholder="例如：.ws-sec p { font-size: 9.4pt; }"></textarea>
+            </details>
+
+            <div id="ws-size-bar" class="ws-size-bar">
+              <span>⚠️ Firestore 單筆文件上限 <strong>1 MiB</strong>（1,048,576 bytes），請避免內嵌大型 Base64 圖片。</span>
+              <span id="ws-size-readout">目前大小：0 KB / 1,024 KB</span>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+              <button id="btn-ws-save-student" class="pill-btn" type="button">💾 僅儲存學生版</button>
+              <button id="btn-ws-save-teacher" class="pill-btn" type="button">💾 僅儲存教師版</button>
+              <button id="btn-ws-save-both" class="btn-play-main" type="button">☁️ 雙版本一起儲存</button>
+            </div>
+
+            <div class="ws-preview-wrap">
+              <div style="padding:5px 10px;background:#e6f6ef;border-bottom:1px solid #c6dfd3;font-size:11.5px;font-weight:800;color:#1e4d3b;display:flex;justify-content:space-between;">
+                <span id="ws-preview-label">即時 A4 預覽（學生版 · 共用 worksheet-print.css）</span>
+                <span>單頁 A4 黑白列印相容</span>
+              </div>
+              <iframe id="ws-preview-frame" class="ws-preview-frame" title="學習單即時 A4 預覽"></iframe>
+            </div>
+          </div>
+        </div><!-- /#admin-view-worksheet -->
       </div>
     </div>
   </div>
@@ -1450,6 +1562,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { getDatabase, ref, onValue, set, remove, update, get } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+    import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const TEACHER_ADMIN_EMAIL = "chartan12345@gmail.com";
     const FIREBASE_CONFIG = {
@@ -1465,6 +1578,7 @@
     const app = initializeApp(FIREBASE_CONFIG);
     const auth = getAuth(app);
     const db = getDatabase(app);
+    const fs = getFirestore(app);
     const provider = new GoogleAuthProvider();
     let currentTeacherUser = null;
     let isCloudLoaded = false;
@@ -2120,6 +2234,7 @@
       renderOverview();
       updateSyncUI(true);
       updatePlaylistUI();
+      updateWorksheetLinks();
 
       const song = getSong();
       if (autoPlay && ytPlayer && ytPlayerReady && typeof ytPlayer.loadVideoById === "function" && song?.youtubeId) {
@@ -2410,6 +2525,8 @@
         renderOverview();
         updateSyncUI(false);
         updatePlaylistUI();
+        updateWorksheetLinks();
+        populateWsSongSelect();
         renderAdminSongList();
         if (!wasLoaded || prevSongId !== state.currentSongId || prevYoutubeId !== nextYoutubeId) {
           renderVideoBox();
@@ -2439,9 +2556,14 @@
         body.style.display = "flex";
         document.getElementById("admin-user-label").textContent = "✅ 老師已登入（管理員權限）";
         renderAdminSongList();
+        populateWsSongSelect();
+        const tLink = document.getElementById("btn-open-ws-teacher");
+        if (tLink) tLink.style.display = "inline-flex";
       } else {
         gate.style.display = "block";
         body.style.display = "none";
+        const tLink = document.getElementById("btn-open-ws-teacher");
+        if (tLink) tLink.style.display = "none";
         if (user && !user.isAnonymous) {
           msg.style.display = "block";
           msg.textContent = "目前帳號無管理權限，請改用授權的老師管理員帳號登入";
@@ -2728,6 +2850,261 @@
       }
     });
 
+    // =========================================================
+    // 學習單管理模組（Firestore worksheets/{songId} · 支援 .html 檔案匯入）
+    // =========================================================
+    let wsActiveMode = "student";
+    let wsPreviewTimer = null;
+
+    function extractWorksheetBodyHtml(rawText) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(String(rawText || ""), "text/html");
+      // 去除外層重複樣式、腳本與頁尾，統一由共用 assets/worksheet-print.css 與固定頁尾控制
+      doc.querySelectorAll("script, style, link, .no-print, .ws-sheet-footer, footer").forEach(el => el.remove());
+      const wsBody = doc.querySelector(".ws-body");
+      if (wsBody) return wsBody.innerHTML.trim();
+      const wsA4 = doc.querySelector(".ws-a4");
+      if (wsA4) {
+        wsA4.querySelectorAll(".ws-hd").forEach(el => el.remove());
+        return wsA4.innerHTML.trim();
+      }
+      return (doc.body?.innerHTML || "").trim();
+    }
+
+    function bindWorksheetDropzone(mode, dropId, inputId, statusId, textareaId) {
+      const zone = document.getElementById(dropId);
+      const input = document.getElementById(inputId);
+      const status = document.getElementById(statusId);
+      const area = document.getElementById(textareaId);
+      if (!zone || !input || !area) return;
+
+      const handleFile = (file) => {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const extracted = extractWorksheetBodyHtml(String(reader.result || ""));
+          area.value = extracted;
+          if (status) status.textContent = `✅ 已匯入 ${file.name}（${(file.size / 1024).toFixed(1)} KB，可再微調或點儲存）`;
+          if (wsActiveMode !== mode) {
+            document.getElementById(mode === "teacher" ? "ws-tab-teacher" : "ws-tab-student")?.click();
+          } else {
+            updateWsSizeIndicator();
+            updateWsPreview();
+          }
+          showToast(`📂 已匯入${mode === "teacher" ? "教師版" : "學生版"}：${file.name}`);
+        };
+        reader.onerror = () => showToast("讀取檔案失敗，請確認檔案為 UTF-8 .html");
+        reader.readAsText(file, "UTF-8");
+      };
+
+      input.addEventListener("change", (e) => {
+        const f = e.target.files?.[0];
+        if (f) handleFile(f);
+        input.value = "";
+      });
+      zone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        zone.style.borderColor = "var(--primary)";
+      });
+      zone.addEventListener("dragleave", () => {
+        zone.style.borderColor = "";
+      });
+      zone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        zone.style.borderColor = "";
+        const f = e.dataTransfer?.files?.[0];
+        if (f) handleFile(f);
+      });
+    }
+
+    function updateWorksheetLinks() {
+      const song = getSong();
+      const sBtn = document.getElementById("btn-open-ws-student");
+      const tBtn = document.getElementById("btn-open-ws-teacher");
+      if (sBtn) sBtn.href = song?.id ? `print.html?songId=${encodeURIComponent(song.id)}&mode=student` : "print.html?mode=student";
+      if (tBtn) tBtn.href = song?.id ? `print.html?songId=${encodeURIComponent(song.id)}&mode=teacher` : "print.html?mode=teacher";
+    }
+
+    function getSelectedWsSong() {
+      const sel = document.getElementById("ws-song-select");
+      const id = sel?.value || "";
+      return SONGS_DATA.find(s => s.id === id) || null;
+    }
+
+    function updateWsPrintLinks() {
+      const sel = document.getElementById("ws-song-select");
+      const id = sel?.value || "";
+      const ps = document.getElementById("btn-ws-print-student");
+      const pt = document.getElementById("btn-ws-print-teacher");
+      if (ps) ps.href = id ? `print.html?songId=${encodeURIComponent(id)}&mode=student` : "print.html?mode=student";
+      if (pt) pt.href = id ? `print.html?songId=${encodeURIComponent(id)}&mode=teacher` : "print.html?mode=teacher";
+    }
+
+    function populateWsSongSelect() {
+      const sel = document.getElementById("ws-song-select");
+      if (!sel) return;
+      const prev = sel.value;
+      const opts = SONGS_DATA.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.title)}（${escapeHtml(s.unit || "理化歌曲")}）</option>`);
+      sel.innerHTML = opts.length ? opts.join("") : `<option value="">（目前尚無歌曲，請先至「歌曲管理」新增）</option>`;
+      if (prev && [...sel.options].some(o => o.value === prev)) {
+        sel.value = prev;
+      } else if (state.currentSongId && [...sel.options].some(o => o.value === state.currentSongId)) {
+        sel.value = state.currentSongId;
+      }
+      updateWsPrintLinks();
+    }
+
+    function updateWsSizeIndicator() {
+      const stu = document.getElementById("ws-student-html")?.value || "";
+      const tea = document.getElementById("ws-teacher-html")?.value || "";
+      const css = document.getElementById("ws-custom-css")?.value || "";
+      const bytes = new Blob([JSON.stringify({ studentHtml: stu, teacherHtml: tea, customCss: css })]).size;
+      const kb = (bytes / 1024).toFixed(1);
+      const bar = document.getElementById("ws-size-bar");
+      const out = document.getElementById("ws-size-readout");
+      if (out) out.textContent = `目前大小：${kb} KB / 1,024 KB`;
+      if (bar) bar.classList.toggle("danger", bytes > 900 * 1024);
+    }
+
+    function updateWsPreview() {
+      const frame = document.getElementById("ws-preview-frame");
+      const lbl = document.getElementById("ws-preview-label");
+      if (!frame) return;
+      const song = getSelectedWsSong() || { title: "理化學習單", unit: "理化歌謠同步學習單" };
+      const isTeacher = wsActiveMode === "teacher";
+      const rawHtml = (isTeacher
+        ? document.getElementById("ws-teacher-html")?.value
+        : document.getElementById("ws-student-html")?.value) || "";
+      const customCss = document.getElementById("ws-custom-css")?.value || "";
+      if (lbl) lbl.textContent = `即時 A4 預覽（${isTeacher ? "教師版" : "學生版"} · 共用 worksheet-print.css）`;
+      const baseCssUrl = new URL("assets/worksheet-print.css", window.location.href).href;
+      const bodyInner = rawHtml.trim() || `<div style="padding:36px;text-align:center;color:#64748b;">尚未匯入${isTeacher ? "教師版" : "學生版"} HTML 內容，請從上方點擊或拖曳匯入 <code>.html</code> 檔案，或直接貼上內容。</div>`;
+      const stuFields = isTeacher ? "" : `<div class="ws-hd-fields"><span class="ws-hd-field">班級：<span class="ws-hd-line"></span></span><span class="ws-hd-field">座號：<span class="ws-hd-line"></span></span><span class="ws-hd-field">姓名：<span class="ws-hd-line wide"></span></span></div>`;
+      frame.srcdoc = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"/><link rel="stylesheet" href="${baseCssUrl}"/><style>${customCss}</style></head><body class="ws-embed"><main class="ws-a4"><header class="ws-hd"><div class="ws-hd-top"><h1 class="ws-hd-title">${escapeHtml(song.title)}</h1><span class="ws-hd-badge ${isTeacher ? "is-teacher" : ""}">${isTeacher ? "教師版（含解答）" : "學生版"}</span></div><div class="ws-hd-meta"><span>${escapeHtml(song.unit || "理化歌謠同步學習單")}</span>${stuFields}</div></header><div class="ws-body">${bodyInner}</div><footer class="ws-sheet-footer"><div>由 <strong>大墩國中 Hank 老師</strong> 設計製作 · 採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>（非營利教學免費；補教／商業使用請先<a href="mailto:chartan12345@ddjh.tc.edu.tw">來信告知授權</a>）</div><a href="https://chenhan12345.github.io/" target="_blank" rel="noopener">Hank 老師數位資源站</a></footer></main></body></html>`;
+    }
+
+    function scheduleWsPreview() {
+      updateWsSizeIndicator();
+      clearTimeout(wsPreviewTimer);
+      wsPreviewTimer = setTimeout(updateWsPreview, 180);
+    }
+
+    async function loadWorksheetIntoAdmin(songId) {
+      const metaEl = document.getElementById("ws-meta-status");
+      const stuEl = document.getElementById("ws-student-html");
+      const teaEl = document.getElementById("ws-teacher-html");
+      const cssEl = document.getElementById("ws-custom-css");
+      const stuSt = document.getElementById("ws-stu-file-status");
+      const teaSt = document.getElementById("ws-tea-file-status");
+      if (stuSt) stuSt.textContent = "📂 點擊或拖曳匯入學生版 .html 檔案（自動去除外層重複樣式與頁尾）";
+      if (teaSt) teaSt.textContent = "📂 點擊或拖曳匯入教師版 .html 檔案（自動去除外層重複樣式與頁尾）";
+      if (!songId) {
+        stuEl.value = ""; teaEl.value = ""; cssEl.value = "";
+        if (metaEl) metaEl.textContent = "尚未選擇歌曲";
+        updateWsSizeIndicator();
+        updateWsPreview();
+        return;
+      }
+      if (metaEl) metaEl.textContent = "⏳ 正在讀取 Firestore 學習單…";
+      try {
+        const snap = await getDoc(doc(fs, "worksheets", songId));
+        if (snap.exists()) {
+          const d = snap.data() || {};
+          stuEl.value = d.studentHtml || "";
+          teaEl.value = d.teacherHtml || "";
+          cssEl.value = d.customCss || "";
+          const dt = d.updatedAt?.toDate ? d.updatedAt.toDate().toLocaleString("zh-TW") : "";
+          if (metaEl) metaEl.textContent = dt ? `最後更新：${dt}` : "已載入雲端學習單";
+        } else {
+          stuEl.value = "";
+          teaEl.value = "";
+          cssEl.value = "";
+          if (metaEl) metaEl.textContent = "雲端尚無此歌曲的學習單";
+        }
+      } catch (err) {
+        if (metaEl) metaEl.textContent = `讀取失敗：${err.message}`;
+      }
+      updateWsSizeIndicator();
+      updateWsPreview();
+    }
+
+    async function saveWorksheet(mode) {
+      if (!currentTeacherUser || String(currentTeacherUser.email || "").toLowerCase() !== TEACHER_ADMIN_EMAIL.toLowerCase()) {
+        showToast("請先以老師管理員帳號登入");
+        return;
+      }
+      const songId = document.getElementById("ws-song-select")?.value;
+      if (!songId) { showToast("請先選擇歌曲"); return; }
+      const stu = document.getElementById("ws-student-html").value;
+      const tea = document.getElementById("ws-teacher-html").value;
+      const css = document.getElementById("ws-custom-css").value;
+      const payload = {
+        customCss: css,
+        updatedAt: serverTimestamp(),
+        updatedBy: currentTeacherUser.email
+      };
+      if (mode === "student" || mode === "both") payload.studentHtml = stu;
+      if (mode === "teacher" || mode === "both") payload.teacherHtml = tea;
+      const estBytes = new Blob([JSON.stringify({ studentHtml: stu, teacherHtml: tea, customCss: css })]).size;
+      if (estBytes > 1024 * 1024) {
+        showToast("⚠️ 超過 Firestore 1 MiB 上限，請移除大型內嵌圖片後再儲存");
+        return;
+      }
+      try {
+        await setDoc(doc(fs, "worksheets", songId), payload, { merge: true });
+        const label = mode === "student" ? "學生版" : (mode === "teacher" ? "教師版" : "雙版本");
+        showToast(`✅ 已儲存${label}學習單至 Firestore！`);
+        const metaEl = document.getElementById("ws-meta-status");
+        if (metaEl) metaEl.textContent = `最後更新：剛剛（${new Date().toLocaleTimeString("zh-TW")}）`;
+      } catch (err) {
+        showToast("儲存失敗（請確認 Firestore 規則已發布）：" + err.message);
+      }
+    }
+
+    bindWorksheetDropzone("student", "ws-stu-dropzone", "ws-stu-file", "ws-stu-file-status", "ws-student-html");
+    bindWorksheetDropzone("teacher", "ws-tea-dropzone", "ws-tea-file", "ws-tea-file-status", "ws-teacher-html");
+
+    document.getElementById("admin-tab-songs")?.addEventListener("click", () => {
+      document.getElementById("admin-tab-songs").classList.add("active");
+      document.getElementById("admin-tab-worksheet").classList.remove("active");
+      document.getElementById("admin-view-songs").style.display = "flex";
+      document.getElementById("admin-view-worksheet").style.display = "none";
+    });
+    document.getElementById("admin-tab-worksheet")?.addEventListener("click", () => {
+      document.getElementById("admin-tab-worksheet").classList.add("active");
+      document.getElementById("admin-tab-songs").classList.remove("active");
+      document.getElementById("admin-view-songs").style.display = "none";
+      document.getElementById("admin-view-worksheet").style.display = "flex";
+      populateWsSongSelect();
+      loadWorksheetIntoAdmin(document.getElementById("ws-song-select").value);
+    });
+    document.getElementById("ws-song-select")?.addEventListener("change", (e) => {
+      updateWsPrintLinks();
+      loadWorksheetIntoAdmin(e.target.value);
+    });
+    document.getElementById("ws-tab-student")?.addEventListener("click", () => {
+      wsActiveMode = "student";
+      document.getElementById("ws-tab-student").classList.add("active");
+      document.getElementById("ws-tab-teacher").classList.remove("active");
+      document.getElementById("ws-pane-student").style.display = "block";
+      document.getElementById("ws-pane-teacher").style.display = "none";
+      updateWsPreview();
+    });
+    document.getElementById("ws-tab-teacher")?.addEventListener("click", () => {
+      wsActiveMode = "teacher";
+      document.getElementById("ws-tab-teacher").classList.add("active");
+      document.getElementById("ws-tab-student").classList.remove("active");
+      document.getElementById("ws-pane-teacher").style.display = "block";
+      document.getElementById("ws-pane-student").style.display = "none";
+      updateWsPreview();
+    });
+    document.getElementById("ws-student-html")?.addEventListener("input", scheduleWsPreview);
+    document.getElementById("ws-teacher-html")?.addEventListener("input", scheduleWsPreview);
+    document.getElementById("ws-custom-css")?.addEventListener("input", scheduleWsPreview);
+    document.getElementById("btn-ws-save-student")?.addEventListener("click", () => saveWorksheet("student"));
+    document.getElementById("btn-ws-save-teacher")?.addEventListener("click", () => saveWorksheet("teacher"));
+    document.getElementById("btn-ws-save-both")?.addEventListener("click", () => saveWorksheet("both"));
+
     // 啟動初始渲染並即時訂閱雲端歌單
     renderKeywordChips();
     renderSongGrid();
@@ -2736,6 +3113,7 @@
     renderOverview();
     updateSyncUI(false);
     updatePlaylistUI();
+    updateWorksheetLinks();
     subscribeSongs();
   </script>
 </body>
