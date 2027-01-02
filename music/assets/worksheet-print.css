@@ -29,17 +29,17 @@ body {
 /* ================= A4 單頁畫布 ================= */
 .ws-a4 {
   width: 210mm;
-  min-height: 297mm;
+  min-height: auto;
   margin: 18px auto 32px;
-  padding: 10mm 11mm 9mm;
+  padding: 11mm 12mm 10mm;
   background: #fffdfb;
   border: 1px solid #e3ded6;
   border-radius: 6px;
   box-shadow: 0 10px 30px rgba(31, 41, 51, 0.08);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  font-size: 10.2pt;
+  gap: 11px;
+  font-size: 10.6pt;
   color: #1f2933;
 }
 
@@ -52,7 +52,7 @@ body.ws-embed .ws-a4 {
   margin: 0 auto;
   width: 100%;
   max-width: 210mm;
-  min-height: 260mm;
+  min-height: auto;
 }
 
 /* ================= 抬頭區（不顯示校名） ================= */
@@ -138,8 +138,8 @@ body.ws-embed .ws-a4 {
 .ws-body {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  flex: 1 0 auto;
+  gap: 11px;
+  flex: 0 0 auto;
 }
 
 .ws-sec {
@@ -194,7 +194,7 @@ body.ws-embed .ws-a4 {
 .ws-tbl th,
 .ws-tbl td {
   border: 1px solid #9ab5a8;
-  padding: 4.5px 7px;
+  padding: 6.5px 8px;
   text-align: left;
   vertical-align: middle;
 }
@@ -283,10 +283,29 @@ p.ws-key strong,
   color: #9f1239;
 }
 
+/* ================= 簡答題虛線填答空間 ================= */
+.ws-line {
+  height: 54px;
+  border-bottom: 1.5px dashed #94a3b8;
+  margin: 4px 0 12px;
+}
+
+.ws-line-sm {
+  height: 40px;
+  border-bottom: 1.5px dashed #94a3b8;
+  margin: 4px 0 10px;
+}
+
+.ws-line-lg {
+  height: 76px;
+  border-bottom: 1.5px dashed #94a3b8;
+  margin: 4px 0 12px;
+}
+
 /* ================= 固定底部頁尾 ================= */
 .ws-sheet-footer {
-  margin-top: auto;
-  padding-top: 6px;
+  margin-top: 14px;
+  padding-top: 8px;
   border-top: 1px solid #b8c9c0;
   text-align: center;
   font-size: 8.2pt;
@@ -320,7 +339,7 @@ p.ws-key strong,
 
   .ws-a4 {
     width: auto !important;
-    min-height: 277mm !important;
+    min-height: auto !important;
     max-height: 277mm !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -328,8 +347,8 @@ p.ws-key strong,
     border-radius: 0 !important;
     box-shadow: none !important;
     background: #ffffff !important;
-    gap: 6px !important;
-    font-size: 9.5pt !important;
+    gap: 9px !important;
+    font-size: 10.2pt !important;
     overflow: hidden;
   }
 
@@ -361,13 +380,13 @@ p.ws-key strong,
   }
 
   .ws-body {
-    gap: 7px !important;
+    gap: 9px !important;
   }
 
   .ws-sec {
     border: 1px solid #222222 !important;
     background: #ffffff !important;
-    padding: 5.5px 9px 6.5px !important;
+    padding: 8px 11px 9px !important;
     border-radius: 3px !important;
   }
 
@@ -383,17 +402,18 @@ p.ws-key strong,
 
   .ws-sec p,
   .ws-sec li {
-    font-size: 9.3pt !important;
-    line-height: 1.44 !important;
+    font-size: 9.8pt !important;
+    line-height: 1.52 !important;
+    margin: 4.5px 0 !important;
     color: #000000 !important;
   }
 
   .ws-tbl th,
   .ws-tbl td {
     border: 1px solid #000000 !important;
-    padding: 3.5px 6px !important;
+    padding: 5.5px 7px !important;
     color: #000000 !important;
-    font-size: 9pt !important;
+    font-size: 9.3pt !important;
   }
 
   .ws-tbl th {
@@ -428,7 +448,26 @@ p.ws-key strong,
     color: #000000 !important;
   }
 
+  .ws-line {
+    height: 50px !important;
+    border-bottom: 1.2px dashed #444444 !important;
+    margin: 4px 0 10px !important;
+  }
+
+  .ws-line-sm {
+    height: 36px !important;
+    border-bottom: 1.2px dashed #444444 !important;
+    margin: 4px 0 8px !important;
+  }
+
+  .ws-line-lg {
+    height: 70px !important;
+    border-bottom: 1.2px dashed #444444 !important;
+    margin: 4px 0 10px !important;
+  }
+
   .ws-sheet-footer {
+    margin-top: 12px !important;
     border-top: 1px solid #000000 !important;
     color: #111111 !important;
     font-size: 7.8pt !important;
