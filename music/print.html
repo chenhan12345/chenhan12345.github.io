@@ -143,7 +143,6 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDtsAIK97o-Z3twulL0LKMhFYkcKrjbtGo",
@@ -157,7 +156,6 @@
 
     const app = initializeApp(FIREBASE_CONFIG);
     const rtdb = getDatabase(app);
-    const fs = getFirestore(app);
 
     const params = new URLSearchParams(window.location.search);
     const songId = (params.get("songId") || "").trim();
@@ -254,19 +252,19 @@
       unitEl.textContent = songUnit;
 
       try {
-        const wsSnap = await getDoc(doc(fs, "worksheets", songId));
+        const wsSnap = await get(ref(rtdb, `scienceSongs/_worksheets/${songId}`));
         if (!wsSnap.exists()) {
           injectContent("");
-          showNotice("雲端 Firestore 尚無此歌曲的學習單資料，請老師於後台「學習單」分頁匯入 .html 並儲存。");
+          showNotice("雲端尚無此歌曲的學習單資料，請老師於後台「學習單」分頁匯入 .html 並儲存。");
           return;
         }
-        const data = wsSnap.data() || {};
+        const data = wsSnap.val() || {};
         applyCustomCss(data.customCss);
         const ok = injectContent(isTeacher ? data.teacherHtml : data.studentHtml);
         if (ok && autoPrint) setTimeout(() => window.print(), 400);
       } catch (err) {
-        console.error("[Firestore worksheet read]", err);
-        document.getElementById("ws-body").innerHTML = `<div class="ws-empty"><strong>讀取學習單失敗</strong>請確認網路連線或 Firestore <code>worksheets</code> 讀取權限設定。<br/><small>${String(err?.message || "")}</small></div>`;
+        console.error("[RTDB worksheet read]", err);
+        document.getElementById("ws-body").innerHTML = `<div class="ws-empty"><strong>讀取學習單失敗</strong>請確認網路連線或資料庫讀取權限。<br/><small>${String(err?.message || "")}</small></div>`;
       }
     }
 
