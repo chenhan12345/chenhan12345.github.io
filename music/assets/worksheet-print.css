@@ -1,0 +1,399 @@
+/* =========================================================
+   理化點歌機｜共用 A4 學習單列印樣式
+   薄荷綠／暖白螢幕預覽 + 黑白高對比單頁 A4 列印規則
+   ========================================================= */
+
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  background: #f6f4ef;
+  color: #1f2933;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 螢幕專用控制列（列印時完全隱藏） */
+.no-print {
+  display: block;
+}
+
+/* ================= A4 單頁畫布 ================= */
+.ws-a4 {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 18px auto 32px;
+  padding: 10mm 11mm 9mm;
+  background: #fffdfb;
+  border: 1px solid #e3ded6;
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(31, 41, 51, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 10.2pt;
+  color: #1f2933;
+}
+
+/* iframe 預覽內縮小邊距 */
+body.ws-embed {
+  background: #edeae4;
+  padding: 10px;
+}
+body.ws-embed .ws-a4 {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 210mm;
+  min-height: 260mm;
+}
+
+/* ================= 抬頭區（不顯示校名） ================= */
+.ws-hd {
+  border-bottom: 2.5px double #3b9b74;
+  padding-bottom: 7px;
+  margin-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ws-hd-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ws-hd-title {
+  margin: 0;
+  font-size: 15.5pt;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: #1e4d3b;
+}
+
+.ws-hd-badge {
+  display: inline-block;
+  font-size: 8.8pt;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #e6f6ef;
+  color: #1e6046;
+  border: 1px solid #3b9b74;
+  white-space: nowrap;
+}
+
+.ws-hd-badge.is-teacher {
+  background: #fff0f5;
+  color: #9f1239;
+  border-color: #d64572;
+}
+
+.ws-hd-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 9.6pt;
+  color: #334155;
+}
+
+.ws-hd-fields {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.ws-hd-field {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.ws-hd-line {
+  display: inline-block;
+  border-bottom: 1.1px solid #334155;
+  min-width: 52px;
+  height: 1.15em;
+}
+
+.ws-hd-line.wide {
+  min-width: 82px;
+}
+
+/* ================= 內文大題區 ================= */
+.ws-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex: 1 0 auto;
+}
+
+.ws-sec {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  border: 1px solid #dce6e0;
+  border-radius: 6px;
+  padding: 7px 10px 8px;
+  background: #ffffff;
+}
+
+.ws-sec-title {
+  margin: 0 0 5px;
+  padding: 2px 7px;
+  border-left: 3.5px solid #3b9b74;
+  background: #f0f9f5;
+  font-size: 10.6pt;
+  font-weight: 800;
+  color: #1e4d3b;
+  line-height: 1.4;
+}
+
+.ws-sec p,
+.ws-sec li {
+  margin: 3.5px 0;
+  font-size: 9.8pt;
+  line-height: 1.52;
+}
+
+.ws-sec ol,
+.ws-sec ul {
+  margin: 3px 0 2px;
+  padding-left: 20px;
+}
+
+/* ================= 比較／整理表格 ================= */
+.ws-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 4px 0 2px;
+  font-size: 9.3pt;
+  line-height: 1.4;
+}
+
+.ws-tbl th,
+.ws-tbl td {
+  border: 1px solid #9ab5a8;
+  padding: 4.5px 7px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.ws-tbl th {
+  background: #e6f6ef;
+  color: #1e4d3b;
+  font-weight: 800;
+  text-align: center;
+}
+
+.ws-tbl td.center,
+.ws-tbl th.center {
+  text-align: center;
+}
+
+/* ================= 作答底線與教師答案 ================= */
+.ws-ans {
+  display: inline-block;
+  min-width: 4.6em;
+  border-bottom: 1.25px solid #1f2933;
+  padding: 0 4px;
+  margin: 0 2px;
+  text-align: center;
+  height: 1.25em;
+  vertical-align: baseline;
+  color: transparent;
+}
+
+.ws-ans.short { min-width: 3em; }
+.ws-ans.long  { min-width: 8.5em; }
+.ws-ans.block {
+  display: block;
+  width: 100%;
+  min-height: 22px;
+  height: auto;
+  margin: 4px 0;
+  text-align: left;
+}
+
+.ws-key {
+  display: inline-block;
+  min-width: 2.2em;
+  padding: 0 5px;
+  margin: 0 2px;
+  border-bottom: 1.5px solid #b91c1c;
+  background: #fff1f2;
+  color: #b91c1c;
+  font-weight: 800;
+  text-align: center;
+  border-radius: 3px 3px 0 0;
+}
+
+.ws-key.block {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 3px 7px;
+  margin: 4px 0;
+  border: 1px dashed #d64572;
+  border-radius: 4px;
+  background: #fff1f2;
+}
+
+/* ================= 固定底部頁尾 ================= */
+.ws-sheet-footer {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid #b8c9c0;
+  text-align: center;
+  font-size: 8.2pt;
+  line-height: 1.5;
+  color: #4b5563;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.ws-sheet-footer a {
+  color: #257554;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+/* ================= 單頁 A4 黑白列印規則 ================= */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .ws-a4 {
+    width: auto !important;
+    min-height: 277mm !important;
+    max-height: 277mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    gap: 6px !important;
+    font-size: 9.5pt !important;
+    overflow: hidden;
+  }
+
+  .ws-hd {
+    border-bottom: 2px solid #000000 !important;
+    padding-bottom: 5px !important;
+    margin-bottom: 2px !important;
+  }
+
+  .ws-hd-title {
+    color: #000000 !important;
+    font-size: 14.5pt !important;
+  }
+
+  .ws-hd-badge,
+  .ws-hd-badge.is-teacher {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #000000 !important;
+  }
+
+  .ws-hd-meta {
+    color: #000000 !important;
+    font-size: 9.2pt !important;
+  }
+
+  .ws-hd-line {
+    border-bottom-color: #000000 !important;
+  }
+
+  .ws-body {
+    gap: 7px !important;
+  }
+
+  .ws-sec {
+    border: 1px solid #222222 !important;
+    background: #ffffff !important;
+    padding: 5.5px 9px 6.5px !important;
+    border-radius: 3px !important;
+  }
+
+  .ws-sec-title {
+    border-left: 3px solid #000000 !important;
+    background: #f2f2f2 !important;
+    color: #000000 !important;
+    font-size: 10pt !important;
+    padding: 1.5px 6px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .ws-sec p,
+  .ws-sec li {
+    font-size: 9.3pt !important;
+    line-height: 1.44 !important;
+    color: #000000 !important;
+  }
+
+  .ws-tbl th,
+  .ws-tbl td {
+    border: 1px solid #000000 !important;
+    padding: 3.5px 6px !important;
+    color: #000000 !important;
+    font-size: 9pt !important;
+  }
+
+  .ws-tbl th {
+    background: #efefef !important;
+  }
+
+  .ws-ans {
+    border-bottom: 1.2px solid #000000 !important;
+  }
+
+  .ws-key,
+  .ws-key.block {
+    background: #f5f5f5 !important;
+    color: #000000 !important;
+    border-color: #000000 !important;
+    font-weight: 900 !important;
+  }
+
+  .ws-sheet-footer {
+    border-top: 1px solid #000000 !important;
+    color: #111111 !important;
+    font-size: 7.8pt !important;
+    padding-top: 5px !important;
+  }
+
+  .ws-sheet-footer a {
+    color: #000000 !important;
+    text-decoration: none !important;
+  }
+
+  /* 列印時不顯示連結網址括號 */
+  a[href]::after {
+    content: "" !important;
+  }
+}
